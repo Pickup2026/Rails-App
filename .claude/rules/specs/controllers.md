@@ -2,14 +2,14 @@
 
 ## Core rule
 
-**Controller specs do NOT insert to the DB.** Controllers delegate logic to services — the spec only validates HTTP (status, redirect, render) and that the correct service was invoked.
+**Controller specs do NOT insert to DB.** Controllers delegate logic to services — spec only validates HTTP (status, redirect, render) and correct service invoked.
 
 ## What a controller spec validates
 
-1. HTTP status of the response
+1. HTTP status of response
 2. Redirect or rendered template
-3. That the service was called with the correct parameters
-4. That the instance variables needed by the view were assigned
+3. Service called with correct params
+4. Instance variables needed by view assigned
 
 ## Spec template
 

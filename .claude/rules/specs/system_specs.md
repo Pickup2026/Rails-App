@@ -11,7 +11,7 @@ Required in `spec/rails_helper.rb` via `require 'support/cuprite'`.
 - Stimulus controller behavior (toggle, inline validation, DOM mutation)
 - Turbo interactions (frame reload, stream update)
 
-**Do not** write a system spec for every CRUD — only JS flows or critical business flows.
+**Do not** write system spec for every CRUD — only JS flows or critical business flows.
 
 ## Base template (no JS)
 
@@ -93,11 +93,11 @@ click_button 'Save'
 
 | Rule | Reason |
 |------|--------|
-| `js: true` only when there is real JS to test | Without JS, Cuprite adds unnecessary overhead |
-| `create` allowed — system specs are full integration | Unlike services/controllers, DB is touched here |
-| One `scenario` per flow, not per assertion | System specs are slow — group the full flow |
+| `js: true` only when real JS to test | Without JS, Cuprite adds unnecessary overhead |
+| `create` allowed — system specs full integration | Unlike services/controllers, DB touched here |
+| One `scenario` per flow, not per assertion | System specs slow — group full flow |
 | Use `within` to scope | Avoids false positives on pages with repeated elements |
-| Do not test business logic here | That belongs in model/service specs |
+| No business logic here | Belongs in model/service specs |
 
 ## File convention
 

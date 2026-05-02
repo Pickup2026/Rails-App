@@ -1,6 +1,6 @@
 # Template: Model Spec
 
-Use this template when creating specs for ActiveRecord models.
+Use template for ActiveRecord model specs.
 
 ```ruby
 # == Schema Information
@@ -44,5 +44,5 @@ end
 ## Notes
 
 - Factory in `spec/factories/<namespace>/<model>.rb`, explicit class: `class: 'Namespace::Model'`
-- `shoulda-matchers` available for `validate_*` and `belong_to`/`have_many`
-- `acts_as_tenant` in tests: use `ActsAsTenant.with_tenant(tenant) { ... }` or configure in `before`
+- `shoulda-matchers` for `validate_*` and `belong_to`/`have_many`
+- `acts_as_tenant` in tests: use `ActsAsTenant.with_tenant(tenant) { ... }` or set in `before`

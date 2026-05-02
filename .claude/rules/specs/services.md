@@ -2,7 +2,7 @@
 
 ## Core rule
 
-**Services do NOT insert to the DB.** Service specs use mocking — never `FactoryBot.create` or `save!`. This ensures the spec validates pure behavior, not persisted state.
+**Services do NOT insert to the DB.** Service specs use mocking — never `FactoryBot.create` or `save!`. Spec validates pure behavior, not persisted state.
 
 ## Service structure
 
@@ -26,7 +26,7 @@ module Namespace
 end
 ```
 
-The service receives already-persisted objects (or mocks) as arguments. **It does not persist them internally.**
+Service receives already-persisted objects (or mocks) as arguments. **Does not persist internally.**
 
 ## Spec template
 
