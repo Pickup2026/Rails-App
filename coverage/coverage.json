@@ -1,6 +1,6 @@
 {
   "meta": {
-    "timestamp": 1777753879,
+    "timestamp": 1777759754,
     "simplecov_root": "/Users/leonardobarroeta/Desktop/Personal/Kodim/kathy",
     "ignored_files": [
       {
@@ -11,6 +11,9 @@
       },
       {
         "regex": "^/spec/"
+      },
+      {
+        "file": "spec/support/cuprite.rb"
       }
     ]
   },

@@ -67,6 +67,7 @@ group :development do
 end
 
 group :test do
+  gem "cuprite", "0.17"
   gem "rspec-rails", "8.0.4"
   gem "shoulda-matchers", "7.0.1"
   gem "undercover", "0.8.5"
