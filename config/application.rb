@@ -38,5 +38,7 @@ module Kathy
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    config.action_mailer.delivery_method = :resend
   end
 end
