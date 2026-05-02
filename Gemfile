@@ -1,5 +1,6 @@
 source "https://rubygems.org"
 
+gem "aasm", "5.5.2"
 gem "acts_as_tenant", "1.0.1"
 gem "aws-sdk-s3", "1.220"
 gem "pagy", "43.5.3"
