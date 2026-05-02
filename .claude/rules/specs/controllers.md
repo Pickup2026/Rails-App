@@ -1,23 +1,23 @@
 # Template: Controller Spec
 
-## Regla central
+## Core rule
 
-**Los specs de controllers NO hacen inserts a la BD.** Los controllers delegan lógica a services — el spec solo valida HTTP (status, redirect, render) y que el service correcto fue invocado.
+**Controller specs do NOT insert to the DB.** Controllers delegate logic to services — the spec only validates HTTP (status, redirect, render) and that the correct service was invoked.
 
-## Lo que un controller spec valida
+## What a controller spec validates
 
-1. Status HTTP de la respuesta
-2. Redirect o template renderizado
-3. Que el service fue llamado con los parámetros correctos
-4. Que se asignaron las variables de instancia necesarias para la vista
+1. HTTP status of the response
+2. Redirect or rendered template
+3. That the service was called with the correct parameters
+4. That the instance variables needed by the view were assigned
 
-## Template del spec
+## Spec template
 
 ```ruby
 require 'rails_helper'
 
 RSpec.describe Namespace::ModelsController, type: :controller do
-  # Autenticación: stub del usuario autenticado
+  # Auth: stub the authenticated user
   let(:tenant)  { instance_double('Core::Tenant', id: 1) }
   let(:user)    { instance_double('Core::User', id: 1, tenant: tenant) }
 
@@ -50,7 +50,7 @@ RSpec.describe Namespace::ModelsController, type: :controller do
       allow(Namespace::CreateModelService).to receive(:new).and_return(service)
     end
 
-    context 'cuando el service tiene éxito' do
+    context 'when the service succeeds' do
       before { allow(service).to receive(:call).and_return(true) }
 
       it 'redirects' do
@@ -59,10 +59,10 @@ RSpec.describe Namespace::ModelsController, type: :controller do
       end
     end
 
-    context 'cuando el service falla' do
+    context 'when the service fails' do
       before { allow(service).to receive(:call).and_return(false) }
 
-      it 'renderiza :new' do
+      it 'renders :new' do
         post :create, params: params
         expect(response).to render_template(:new)
       end
@@ -71,24 +71,24 @@ RSpec.describe Namespace::ModelsController, type: :controller do
 end
 ```
 
-## Reglas de mocking en controller specs
+## Mocking rules in controller specs
 
-| Qué necesitas | Cómo hacerlo |
+| What you need | How to do it |
 |---------------|-------------|
-| Usuario autenticado | `allow(controller).to receive(:current_user).and_return(instance_double(...))` |
-| Modelo para mostrar | `instance_double('Namespace::Modelo', id: 1, attr: val)` |
-| Service invocado | `instance_double` + stub `new` + stub `call` |
-| Colección para index | `allow(service).to receive(:call).and_return([])` |
+| Authenticated user | `allow(controller).to receive(:current_user).and_return(instance_double(...))` |
+| Model to display | `instance_double('Namespace::Model', id: 1, attr: val)` |
+| Invoked service | `instance_double` + stub `new` + stub `call` |
+| Collection for index | `allow(service).to receive(:call).and_return([])` |
 
-## Lo que NUNCA va en un controller spec
+## What NEVER goes in a controller spec
 
 ```ruby
-# ❌ Prohibido
-let(:modelo) { create(:factory_name) }
+# ❌ Forbidden
+let(:model) { create(:factory_name) }
 before { ActsAsTenant.current_tenant = create(:tenant) }
 ```
 
-## Convención de archivos
+## File convention
 
 ```
 app/controllers/namespace/models_controller.rb

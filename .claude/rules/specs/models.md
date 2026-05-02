@@ -1,10 +1,10 @@
 # Template: Model Spec
 
-Usar este template al crear specs para modelos ActiveRecord.
+Use this template when creating specs for ActiveRecord models.
 
 ```ruby
 # == Schema Information
-# (annotaterb lo completa automático)
+# (annotaterb fills this in automatically)
 
 require 'rails_helper'
 
@@ -24,7 +24,7 @@ RSpec.describe Namespace::ModelName, type: :model do
     # it { is_expected.to validate_uniqueness_of(:slug).scoped_to(:tenant_id) }
   end
 
-  # AASM state machine (si aplica)
+  # AASM state machine (if applicable)
   describe 'state machine' do
     # describe 'transitions' do ...
   end
@@ -41,8 +41,8 @@ RSpec.describe Namespace::ModelName, type: :model do
 end
 ```
 
-## Notas
+## Notes
 
-- Factory en `spec/factories/<namespace>/<model>.rb`, clase explícita: `class: 'Namespace::Model'`
-- `shoulda-matchers` disponible para `validate_*` y `belong_to`/`have_many`
-- `acts_as_tenant` en tests: usar `ActsAsTenant.with_tenant(tenant) { ... }` o configurar en `before`
+- Factory in `spec/factories/<namespace>/<model>.rb`, explicit class: `class: 'Namespace::Model'`
+- `shoulda-matchers` available for `validate_*` and `belong_to`/`have_many`
+- `acts_as_tenant` in tests: use `ActsAsTenant.with_tenant(tenant) { ... }` or configure in `before`

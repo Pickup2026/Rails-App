@@ -2,18 +2,18 @@
 
 ## Setup
 
-Driver configurado en `spec/support/cuprite.rb` — window 1200x800, JS habilitado con `:cuprite`.
-Requerido en `spec/rails_helper.rb` via `require 'support/cuprite'`.
+Driver configured in `spec/support/cuprite.rb` — window 1200x800, JS enabled with `:cuprite`.
+Required in `spec/rails_helper.rb` via `require 'support/cuprite'`.
 
-## Cuándo usar system specs
+## When to use system specs
 
-- Flujos críticos de usuario (crear reserva, login, form multi-step)
-- Comportamiento de Stimulus controllers (toggle, validación inline, DOM mutation)
-- Interacciones Turbo (frame reload, stream update)
+- Critical user flows (create booking, login, multi-step form)
+- Stimulus controller behavior (toggle, inline validation, DOM mutation)
+- Turbo interactions (frame reload, stream update)
 
-**No** escribir system spec para cada CRUD — solo flujos con JS o flujos de negocio críticos.
+**Do not** write a system spec for every CRUD — only JS flows or critical business flows.
 
-## Template base (sin JS)
+## Base template (no JS)
 
 ```ruby
 require 'rails_helper'
@@ -22,98 +22,98 @@ RSpec.describe 'Namespace::Feature', type: :system do
   let(:tenant) { create(:tenant) }
   let(:user)   { create(:user, tenant: tenant) }
 
-  before { sign_in user }  # helper de Sorcery o equivalente
+  before { sign_in user }  # Sorcery helper or equivalent
 
-  scenario 'usuario puede hacer X' do
+  scenario 'user can do X' do
     visit namespace_models_path
 
-    expect(page).to have_text('Título esperado')
+    expect(page).to have_text('Expected title')
   end
 end
 ```
 
-## Template con JS / Stimulus
+## Template with JS / Stimulus
 
 ```ruby
 require 'rails_helper'
 
-RSpec.describe 'Namespace::Feature con JS', type: :system do
+RSpec.describe 'Namespace::Feature with JS', type: :system do
   let(:tenant) { create(:tenant) }
   let(:user)   { create(:user, tenant: tenant) }
 
   before { sign_in user }
 
-  scenario 'stimulus controller responde a interacción', js: true do
+  scenario 'stimulus controller responds to interaction', js: true do
     visit namespace_models_path
 
-    # Trigger de Stimulus
-    click_button 'Abrir panel'
+    # Stimulus trigger
+    click_button 'Open panel'
 
-    # Verificar mutación del DOM
+    # Verify DOM mutation
     expect(page).to have_css('[data-controller="panel"][data-panel-open-value="true"]')
     expect(page).to have_css('.panel', visible: true)
   end
 
-  scenario 'turbo frame actualiza contenido', js: true do
+  scenario 'turbo frame updates content', js: true do
     visit namespace_models_path
 
-    within 'turbo-frame#lista' do
-      click_link 'Filtrar'
+    within 'turbo-frame#list' do
+      click_link 'Filter'
     end
 
-    expect(page).to have_css('turbo-frame#lista', text: 'Resultado filtrado')
+    expect(page).to have_css('turbo-frame#list', text: 'Filtered result')
   end
 end
 ```
 
-## Matchers útiles para Stimulus + Hotwire
+## Useful matchers for Stimulus + Hotwire
 
 ```ruby
-# Verificar data attributes de Stimulus
-expect(page).to have_css('[data-controller="nombre"]')
-expect(page).to have_css('[data-action="click->nombre#metodo"]')
+# Verify Stimulus data attributes
+expect(page).to have_css('[data-controller="name"]')
+expect(page).to have_css('[data-action="click->name#method"]')
 
-# Esperar animaciones / async (Cuprite auto-waits, pero si necesitas más)
-expect(page).to have_css('.elemento', wait: 5)
+# Wait for animations / async (Cuprite auto-waits, but if you need more)
+expect(page).to have_css('.element', wait: 5)
 
 # Turbo frames
 expect(page).to have_css('turbo-frame#id')
 
-# Turbo streams (verificar DOM resultante, no el stream en sí)
-expect(page).to have_css('#elemento-actualizado', text: 'nuevo contenido')
+# Turbo streams (verify resulting DOM, not the stream itself)
+expect(page).to have_css('#updated-element', text: 'new content')
 
-# Formularios
-fill_in 'Nombre', with: 'Valor'
-select 'Opción', from: 'Campo select'
+# Forms
+fill_in 'Name', with: 'Value'
+select 'Option', from: 'Select field'
 check 'Checkbox label'
-click_button 'Guardar'
+click_button 'Save'
 ```
 
-## Reglas
+## Rules
 
-| Regla | Razón |
-|-------|-------|
-| `js: true` solo cuando hay JS real que probar | Sin JS, Cuprite añade overhead innecesario |
-| `create` permitido — system specs son integración completa | A diferencia de services/controllers, aquí se toca BD |
-| Un `scenario` por flujo, no por assertion | System specs son lentos — agrupar flujo completo |
-| Usar `within` para acotar scope | Evita falsos positivos en páginas con elementos repetidos |
-| No probar lógica de negocio aquí | Eso va en model/service specs |
+| Rule | Reason |
+|------|--------|
+| `js: true` only when there is real JS to test | Without JS, Cuprite adds unnecessary overhead |
+| `create` allowed — system specs are full integration | Unlike services/controllers, DB is touched here |
+| One `scenario` per flow, not per assertion | System specs are slow — group the full flow |
+| Use `within` to scope | Avoids false positives on pages with repeated elements |
+| Do not test business logic here | That belongs in model/service specs |
 
-## Convención de archivos
+## File convention
 
 ```
 spec/system/namespace/feature_spec.rb
 ```
 
-## Lo que NO va en system specs
+## What does NOT go in system specs
 
 ```ruby
-# ❌ No testear lógica de negocio
-expect(modelo.estado).to eq('activo')
+# ❌ Do not test business logic
+expect(model.status).to eq('active')
 
-# ❌ No verificar queries o callbacks
-expect(Modelo).to receive(:create)
+# ❌ Do not verify queries or callbacks
+expect(Model).to receive(:create)
 
-# ✅ Solo verificar lo que el usuario ve en el browser
-expect(page).to have_text('Reserva creada exitosamente')
+# ✅ Only verify what the user sees in the browser
+expect(page).to have_text('Booking created successfully')
 ```
