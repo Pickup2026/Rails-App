@@ -1,6 +1,7 @@
 source "https://rubygems.org"
 
 gem "acts_as_tenant", "1.0.1"
+gem "pagy", "43.5.3"
 gem "pretender", "1.0.0"
 gem "ransack", "4.4.1"
 # gem 'sorcery', '0.18.0' Install when working on this task https://multica.ai/kodim/issues/169df6db-8498-4d13-9fa6-09edeafd9c9a
