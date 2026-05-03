@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   scan_ruby:
@@ -75,7 +75,7 @@ jobs:
         run: bin/rails db:schema:load
 
       - name: Run tests
-        run: bin/rspec
+        run: bundle exec rspec
 
       - name: Check coverage with undercover
         run: |
@@ -84,4 +84,3 @@ jobs:
           else
             bundle exec undercover --compare HEAD^
           fi
-
