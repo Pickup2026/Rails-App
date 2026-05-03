@@ -1,0 +1,61 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    env:
+      GEM_HOME: ${{ github.workspace }}/vendor/kamal
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Cache Kamal gem
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/vendor/kamal
+          key: kamal-${{ runner.os }}
+
+      - name: Install Kamal
+        run: gem install kamal
+
+      - name: Add Kamal to PATH
+        run: echo "$GEM_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.KAMAL_SSH_KEY }}" > ~/.ssh/kamal
+          chmod 600 ~/.ssh/kamal
+          ssh-keyscan 5.161.82.68 >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Reboot Kamal proxy
+        run: kamal proxy reboot -y
+
+      - name: Deploy with Kamal
+        run: kamal deploy
