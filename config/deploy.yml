@@ -31,7 +31,6 @@ env:
     DB_USER: kathy
   secret:
     - RAILS_MASTER_KEY
-    - DB_PASSWORD
 
 accessories:
   db:
@@ -41,8 +40,6 @@ accessories:
       clear:
         POSTGRES_DB: kathy_production
         POSTGRES_USER: kathy
-      secret:
-        - POSTGRES_PASSWORD
     directories:
       - data:/var/lib/postgresql/data
 
