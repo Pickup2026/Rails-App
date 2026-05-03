@@ -24,24 +24,8 @@ builder:
     image: barroetal/kathy-build-cache
 
 env:
-  clear:
-    DB_HOST: kathy-db
-    DB_PORT: 5432
-    DB_NAME: kathy_production
-    DB_USER: kathy
   secret:
     - RAILS_MASTER_KEY
-
-accessories:
-  db:
-    image: postgres:16
-    host: 5.161.82.68
-    env:
-      clear:
-        POSTGRES_DB: kathy_production
-        POSTGRES_USER: kathy
-    directories:
-      - data:/var/lib/postgresql/data
 
 aliases:
   shell: app exec --interactive --reuse "bash"
