@@ -19,7 +19,6 @@ default: &default
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
-
 development:
   <<: *default
   database: kathy_development
@@ -80,6 +79,4 @@ test:
 #
 production:
   <<: *default
-  database: kathy_production
-  username: kathy
-  password: <%= ENV["KATHY_DATABASE_PASSWORD"] %>
+  url: <%= Rails.application.credentials.dig(:database, :url) %>
