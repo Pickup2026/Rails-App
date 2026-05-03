@@ -3,10 +3,10 @@ image: barroetal/kathy
 
 servers:
   web:
-    - 5.161.223.0
+    - 5.161.82.68
 proxy:
   ssl: true
-  host: dashboard.kodim.tech
+  host: app.kodim.tech
   app_port: 3000
 
 registry:
