@@ -1,0 +1,29 @@
+<div class="ui-form-field">
+  <label class="ui-form-field__label" for="<%= field_id %>">
+    <span><%= label %></span>
+    <% if hint %>
+      <span class="ui-form-field__hint"><%= hint %></span>
+    <% end %>
+  </label>
+
+  <div class="ui-form-field__control-wrap">
+    <span class="ui-form-field__icon" aria-hidden="true">
+      <%= helpers.icon icon_name, width: "15", height: "15", stroke_width: "1.75" %>
+    </span>
+
+    <%= content %>
+
+    <% if trailing_slot %>
+      <span class="ui-form-field__trailing">
+        <%= trailing_slot %>
+      </span>
+    <% end %>
+  </div>
+
+  <% if error %>
+    <div id="<%= "#{field_id}-error" if field_id %>" role="alert" class="ui-form-field__error">
+      <%= helpers.icon "triangle-alert", width: "13", height: "13", stroke_width: "1.75", aria: { hidden: "true" } %>
+      <%= error %>
+    </div>
+  <% end %>
+</div>

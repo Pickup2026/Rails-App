@@ -1,0 +1,245 @@
+/* Authentication Components — BEM extracted from inline styles */
+
+/* ──────────────────────────────────────────────────────────
+   Auth Page Layout
+   ────────────────────────────────────────────────────────── */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-page__backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at 50% 30%, black, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, black, transparent 70%);
+}
+
+.auth-page__glow {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in oklch, var(--accent) 18%, transparent), transparent 65%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.auth-page__card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 32px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* ──────────────────────────────────────────────────────────
+   Ui::KodimMarkComponent
+   ────────────────────────────────────────────────────────── */
+
+.ui-kodim-mark {
+  width: var(--mark-size);
+  height: var(--mark-size);
+  border-radius: var(--mark-radius);
+  background: var(--accent);
+  color: white;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+}
+
+/* ──────────────────────────────────────────────────────────
+   Authentication::PageFooterComponent
+   ────────────────────────────────────────────────────────── */
+
+.auth-page-footer {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--muted-fg);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+.auth-page-footer--mobile {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.auth-page-footer--desktop {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+}
+
+.auth-page-footer__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth-page-footer__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--success) 25%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────
+   Authentication::LoginCardComponent
+   ────────────────────────────────────────────────────────── */
+
+.auth-login-card__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.auth-login-card__brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.auth-login-card__brand-name {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.auth-login-card__brand-kicker {
+  font-size: 10px;
+  color: var(--muted-fg);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.auth-login-card__intro {
+  margin-bottom: 22px;
+}
+
+.auth-login-card__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.auth-login-card__subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted-fg);
+}
+
+.auth-login-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-login-card__password-wrap {
+  position: relative;
+}
+
+.auth-login-card__password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--muted-fg);
+  cursor: pointer;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+
+.auth-login-card__password-toggle:hover {
+  background: var(--muted);
+}
+
+.auth-login-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 7.5px;
+  margin-bottom: 7.5px;
+}
+
+.auth-login-card__forgot-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.auth-login-card__forgot-link:hover {
+  text-decoration: underline;
+}
+
+.auth-login-card__forgot-link--disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.auth-login-card__forgot-link--disabled:hover {
+  text-decoration: none;
+}
+
+.auth-login-card__google-button {
+  position: relative;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: not-allowed;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--card);
+  color: var(--muted-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+}
+
+.auth-login-card__google-icon {
+  filter: saturate(0.4) opacity(0.7);
+  display: inline-flex;
+}
+
+.auth-login-card__soon-badge {
+  margin-left: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}

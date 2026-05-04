@@ -1,1 +1,83 @@
 @import "tailwindcss";
+@import "./components/ui.css";
+@import "./components/authentication.css";
+
+/* ============================================================
+   Kodim Design Tokens — OKLCH
+   ============================================================ */
+
+:root {
+  --radius: 10px;
+  --success: oklch(0.62 0.16 155);
+  --warning: oklch(0.72 0.16 75);
+  --danger:  oklch(0.62 0.20 25);
+}
+
+[data-theme="light"] {
+  --bg:       oklch(0.985 0.003 250);
+  --bg-2:     oklch(0.97 0.004 250);
+  --card:     oklch(1 0 0);
+  --fg:       oklch(0.18 0.02 260);
+  --muted:    oklch(0.965 0.005 260);
+  --muted-fg: oklch(0.52 0.015 260);
+  --border:   oklch(0.92 0.008 260);
+  --accent:   oklch(0.50 0.22 252);
+  --accent-soft: oklch(0.78 0.10 252);
+}
+
+[data-theme="dark"] {
+  --bg:       oklch(0.14 0.012 260);
+  --bg-2:     oklch(0.165 0.013 260);
+  --card:     oklch(0.185 0.014 260);
+  --fg:       oklch(0.985 0.003 260);
+  --muted:    oklch(0.235 0.014 260);
+  --muted-fg: oklch(0.66 0.012 260);
+  --border:   oklch(0.27 0.014 260);
+  --accent:   oklch(0.68 0.20 252);
+  --accent-soft: oklch(0.42 0.18 252);
+  --success:  oklch(0.72 0.18 155);
+  --warning:  oklch(0.78 0.16 75);
+  --danger:   oklch(0.70 0.20 25);
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+
+@keyframes kodim-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes kodim-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes kodim-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60%  { transform: translateX(-4px); }
+  40%, 80%  { transform: translateX(4px); }
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+
+@utility kodim-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--fg) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--fg) 4%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+@utility animate-kodim-fade-up {
+  animation: kodim-fade-up 0.35s ease-out;
+}
+
+@utility animate-kodim-shake {
+  animation: kodim-shake 0.4s;
+}
+
+@utility animate-kodim-spin {
+  animation: kodim-spin 0.7s linear infinite;
+}

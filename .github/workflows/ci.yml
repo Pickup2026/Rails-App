@@ -71,8 +71,23 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+          cache: yarn
+
+      - name: Install JS dependencies
+        run: yarn install --frozen-lockfile
+
       - name: Set up database
         run: bin/rails db:schema:load
+
+      - name: Sync icon assets
+        run: bundle exec rails generate rails_icons:sync --libraries=lucide
+
+      - name: Compile assets
+        run: bundle exec rails assets:precompile
 
       - name: Run tests
         run: bundle exec rspec

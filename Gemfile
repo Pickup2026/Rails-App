@@ -7,8 +7,10 @@ gem "pagy", "43.5.3"
 gem "pretender", "1.0.0"
 gem "ransack", "4.4.1"
 gem "resend", "1.3.0"
+gem "rails_icons", "1.8.0"
+gem "sorcery", "0.18.0"
 gem "strong_migrations", "2.7.0"
-# gem 'sorcery', '0.18.0' Install when working on this task https://multica.ai/kodim/issues/169df6db-8498-4d13-9fa6-09edeafd9c9a
+gem "view_component", "4.8.0"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.3"
@@ -66,9 +68,12 @@ group :development do
   gem "error_highlight", ">= 0.4.0", platforms: [ :ruby ]
 end
 
+group :development, :test do
+  gem "rspec-rails", "8.0.4"
+end
+
 group :test do
   gem "cuprite", "0.17"
-  gem "rspec-rails", "8.0.4"
   gem "shoulda-matchers", "7.0.1"
   gem "undercover", "0.8.5"
 end

@@ -4,5 +4,14 @@
 
 import { application } from "./application"
 
+import FormSubmitController from "./shared/form_submit_controller"
+application.register("form-submit", FormSubmitController)
+
+import ToastController from "./shared/toast_controller"
+application.register("toast", ToastController)
+
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
+
+import PasswordVisibilityController from "./shared/password_visibility_controller"
+application.register("password-visibility", PasswordVisibilityController)

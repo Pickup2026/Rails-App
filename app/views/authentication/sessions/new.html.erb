@@ -1,0 +1,15 @@
+<%# Desktop login layout: centered card with grid backdrop and radial accent gradient %>
+<div class="auth-page">
+
+  <%# Grid backdrop %>
+  <div class="auth-page__backdrop kodim-grid-bg"></div>
+
+  <%# Radial accent glow %>
+  <div class="auth-page__glow"></div>
+
+  <div class="auth-page__card">
+    <%= render Authentication::LoginCardComponent.new %>
+  </div>
+
+  <%= render Authentication::PageFooterComponent.new %>
+</div>
