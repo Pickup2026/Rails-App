@@ -1,0 +1,69 @@
+require "rails_helper"
+
+RSpec.describe Authentication::SessionsController, type: :controller do
+  let(:user) { instance_double("Core::User", id: 1) }
+
+  describe "GET #new" do
+    it "returns 200" do
+      get :new
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe "POST #create" do
+    let(:service) { instance_double("Authentication::Login") }
+    let(:params) { { session: { email: "user@example.com", password: "password123" } } }
+
+    before do
+      allow(Authentication::Login).to receive(:new)
+        .with("user@example.com", "password123")
+        .and_return(service)
+    end
+
+    context "when credentials are valid" do
+      before do
+        allow(service).to receive(:call).and_return(user)
+        allow(controller).to receive(:auto_login)
+      end
+
+      it "calls auto_login with the user" do
+        expect(controller).to receive(:auto_login).with(user)
+        post :create, params: params
+      end
+
+      it "redirects to root" do
+        allow(controller).to receive(:auto_login)
+        post :create, params: params
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context "when credentials are invalid" do
+      before { allow(service).to receive(:call).and_return(nil) }
+
+      it "returns unprocessable_entity" do
+        post :create, params: params
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "sets flash.now alert" do
+        post :create, params: params
+        expect(flash.now[:alert]).to be_present
+      end
+    end
+  end
+
+  describe "DELETE #destroy" do
+    before { allow(controller).to receive(:logout) }
+
+    it "calls logout" do
+      expect(controller).to receive(:logout)
+      delete :destroy, params: { id: "current" }
+    end
+
+    it "redirects to login" do
+      delete :destroy, params: { id: "current" }
+      expect(response).to redirect_to(new_authentication_session_path)
+    end
+  end
+end

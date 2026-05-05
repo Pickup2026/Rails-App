@@ -1,0 +1,10 @@
+<button
+  type="<%= type %>"
+  <%= "disabled" if disabled || loading %>
+  data-form-submit-target="<%= "submit" if type == "submit" %>"
+  class="ui-primary-button"
+>
+  <span data-form-submit-target="spinner" hidden class="animate-kodim-spin ui-primary-button__spinner" aria-hidden="true"></span>
+  <span data-form-submit-target="submitLabel"><%= label %></span>
+  <%= helpers.icon "arrow-right", width: "14", height: "14", stroke_width: "2.25", aria: { hidden: "true" } %>
+</button>

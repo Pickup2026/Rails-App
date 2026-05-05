@@ -1,0 +1,78 @@
+# == Schema Information
+#
+# Table name: core_users
+#
+#  id               :bigint           not null, primary key
+#  crypted_password :string
+#  email            :string           not null
+#  first_name       :string
+#  last_name        :string
+#  salt             :string
+#  scope            :integer          not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#
+# Indexes
+#
+#  index_core_users_on_email       (email) UNIQUE
+#  index_core_users_on_first_name  (first_name)
+#  index_core_users_on_last_name   (last_name)
+#  index_core_users_on_scope       (scope)
+#
+require "rails_helper"
+
+RSpec.describe Core::User, type: :model do
+  subject(:user) { build(:core_user, password: "password123") }
+
+  describe "validations" do
+    it { is_expected.to validate_presence_of(:email) }
+    it { is_expected.to allow_value("user@example.com").for(:email) }
+    it { is_expected.not_to allow_value("notanemail").for(:email) }
+    it { is_expected.to validate_uniqueness_of(:email).case_insensitive }
+
+    context "on create (password required)" do
+      it "is invalid without password" do
+        user_no_pwd = build(:core_user, password: nil)
+        expect(user_no_pwd).not_to be_valid
+        expect(user_no_pwd.errors[:password]).to be_present
+      end
+
+      it "is invalid with password shorter than 8 chars" do
+        user_short = build(:core_user, password: "short")
+        expect(user_short).not_to be_valid
+        expect(user_short.errors[:password]).to be_present
+      end
+
+      it "is valid with password of 8+ chars" do
+        expect(user).to be_valid
+      end
+    end
+
+    context "on update (password not required when unchanged)" do
+      it "is valid without re-providing password" do
+        created = create(:core_user, password: "password123")
+        created.first_name = "Updated"
+        expect(created).to be_valid
+      end
+
+      it "validates length when new password is provided on update" do
+        created = create(:core_user, password: "password123")
+        created.password = "short"
+        expect(created).not_to be_valid
+        expect(created.errors[:password]).to be_present
+      end
+
+      it "accepts new password of 8+ chars on update" do
+        created = create(:core_user, password: "password123")
+        created.password = "newpassword123"
+        expect(created).to be_valid
+      end
+    end
+  end
+
+  describe "scopes enum" do
+    it "defines admin and customer values" do
+      expect(Core::User.scopes).to include("admin" => 0, "customer" => 1)
+    end
+  end
+end

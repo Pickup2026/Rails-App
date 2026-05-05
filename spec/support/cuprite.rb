@@ -1,6 +1,14 @@
 require 'capybara/cuprite'
 
-Capybara.javascript_driver = :cuprite
 Capybara.register_driver(:cuprite) do |app|
-  Capybara::Cuprite::Driver.new(app, window_size: [ 1200, 800 ])
+  Capybara::Cuprite::Driver.new(app, window_size: [ 1200, 800 ], headless: true)
+end
+
+Capybara.javascript_driver = :cuprite
+Capybara.default_driver     = :rack_test
+
+RSpec.configure do |config|
+  config.before(:each, type: :system) do
+    driven_by :cuprite
+  end
 end

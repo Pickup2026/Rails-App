@@ -1,0 +1,82 @@
+<div class="animate-kodim-fade-up">
+  <div class="auth-login-card__brand">
+    <%= render Ui::KodimMarkComponent.new(size: 36, radius: 10) %>
+    <div class="auth-login-card__brand-copy">
+      <span class="auth-login-card__brand-name">Kodim</span>
+      <span class="auth-login-card__brand-kicker">Admin</span>
+    </div>
+  </div>
+
+  <div class="auth-login-card__intro">
+    <h1 class="auth-login-card__title">Bienvenido</h1>
+    <p class="auth-login-card__subtitle">Inicia sesión en tu cuenta de Kodim.</p>
+  </div>
+
+  <%= form_with url: authentication_sessions_path, scope: :session, method: :post, data: { controller: "form-submit", form_submit_loading_label_value: "Iniciando sesión…", action: "submit->form-submit#handleSubmit" }, class: "auth-login-card__form" do |f| %>
+
+    <%= render Ui::FormFieldComponent.new(label: "Email", icon: "mail", field_id: "session_email") do %>
+      <%= f.email_field :email,
+            id: "session_email",
+            autocomplete: "email",
+            placeholder: "you@kodim.tech",
+            autofocus: true,
+            "aria-required": "true",
+            class: "ui-form-field__control" %>
+    <% end %>
+
+    <%= render Ui::FormFieldComponent.new(label: "Contraseña", icon: "lock", field_id: "session_password") do %>
+      <div data-controller="password-visibility" class="auth-login-card__password-wrap">
+        <%= f.password_field :password,
+              id: "session_password",
+              autocomplete: "current-password",
+              placeholder: "••••••••",
+              "aria-required": "true",
+              data: { password_visibility_target: "input" },
+              class: "ui-form-field__control ui-form-field__control--with-trailing" %>
+        <button
+          type="button"
+          data-action="password-visibility#toggle"
+          aria-label="Mostrar contraseña"
+          class="auth-login-card__password-toggle"
+        >
+          <span data-password-visibility-target="iconShow">
+            <%= helpers.icon "eye", width: "15", height: "15", stroke_width: "1.75", aria: { hidden: "true" } %>
+          </span>
+          <span data-password-visibility-target="iconHide" hidden>
+            <%= helpers.icon "eye-off", width: "15", height: "15", stroke_width: "1.75", aria: { hidden: "true" } %>
+          </span>
+        </button>
+      </div>
+    <% end %>
+
+    <div class="auth-login-card__actions">
+      <span class="auth-login-card__forgot-link auth-login-card__forgot-link--disabled">
+        ¿Olvidaste tu contraseña?
+      </span>
+    </div>
+
+    <%= render Ui::PrimaryButtonComponent.new(label: "Iniciar sesión") %>
+
+    <%= render Ui::DividerComponent.new %>
+
+    <button
+      type="button"
+      disabled
+      aria-disabled="true"
+      title="Google sign-in próximamente"
+      class="auth-login-card__google-button"
+    >
+      <span class="auth-login-card__google-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M21.6 11.1H12v3.85h5.5a4.7 4.7 0 0 1-2 3.05v2.55h3.25c1.9-1.75 3-4.35 3-7.45 0-.7-.05-1.35-.15-2Z"/>
+          <path fill="#34A853" d="M12 22c2.7 0 4.95-.9 6.6-2.45l-3.25-2.55c-.9.6-2.05.95-3.35.95-2.6 0-4.8-1.75-5.6-4.1H3.05v2.6A10 10 0 0 0 12 22Z"/>
+          <path fill="#FBBC05" d="M6.4 13.85a6 6 0 0 1 0-3.7V7.55H3.05a10 10 0 0 0 0 8.9L6.4 13.85Z"/>
+          <path fill="#EA4335" d="M12 5.95c1.45 0 2.75.5 3.8 1.5l2.85-2.85A10 10 0 0 0 12 2a10 10 0 0 0-8.95 5.55L6.4 10.15c.8-2.35 3-4.2 5.6-4.2Z"/>
+        </svg>
+      </span>
+      <span>Iniciar sesión con Google</span>
+      <span class="auth-login-card__soon-badge">Pronto</span>
+    </button>
+
+  <% end %>
+</div>

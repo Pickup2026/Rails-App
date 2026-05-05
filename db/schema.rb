@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_02_201212) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_04_014113) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,5 +24,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_02_201212) do
     t.index ["identifier"], name: "index_core_tenants_on_identifier", unique: true
     t.index ["name"], name: "index_core_tenants_on_name", unique: true
     t.index ["slug"], name: "index_core_tenants_on_slug", unique: true
+  end
+
+  create_table "core_users", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "crypted_password"
+    t.string "email", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.string "salt"
+    t.integer "scope", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_core_users_on_email", unique: true
+    t.index ["first_name"], name: "index_core_users_on_first_name"
+    t.index ["last_name"], name: "index_core_users_on_last_name"
+    t.index ["scope"], name: "index_core_users_on_scope"
   end
 end

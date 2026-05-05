@@ -17,6 +17,6 @@
 #  index_core_tenants_on_slug        (slug) UNIQUE
 #
 FactoryBot.define do
-  factory :tenant, class: 'Core::Tenant' do
+  factory :core_tenant, class: 'Core::Tenant' do
   end
 end
