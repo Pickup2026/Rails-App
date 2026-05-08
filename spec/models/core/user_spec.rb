@@ -75,4 +75,23 @@ RSpec.describe Core::User, type: :model do
       expect(Core::User.scopes).to include("admin" => 0, "customer" => 1)
     end
   end
+
+  describe 'associations' do
+    it { is_expected.to have_many(:tenant_users).class_name('Core::TenantUser').dependent(:destroy) }
+    it { is_expected.to have_many(:tenants).through(:tenant_users) }
+  end
+
+  describe '#primary_tenant' do
+    let!(:tenant) { create(:core_tenant) }
+    let!(:user_with_tenant) { create(:core_user, :with_tenant, tenant: tenant) }
+
+    it 'returns the first tenant' do
+      expect(user_with_tenant.primary_tenant).to eq(tenant)
+    end
+
+    it 'returns nil when user has no tenants' do
+      user_without_tenant = create(:core_user)
+      expect(user_without_tenant.primary_tenant).to be_nil
+    end
+  end
 end

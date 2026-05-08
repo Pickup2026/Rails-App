@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Authentication::SessionsController, type: :controller do
-  let(:user) { instance_double("Core::User", id: 1) }
+  let(:user) { instance_double("Core::User", id: 1, admin?: false, customer?: true, primary_tenant: tenant) }
+  let(:tenant) { instance_double("Core::Tenant", id: 1) }
 
   describe "GET #new" do
     it "returns 200" do
@@ -34,7 +35,7 @@ RSpec.describe Authentication::SessionsController, type: :controller do
       it "redirects to root" do
         allow(controller).to receive(:auto_login)
         post :create, params: params
-        expect(response).to redirect_to(root_path)
+        expect(response).to redirect_to(customer_dashboard_index_path)
       end
     end
 

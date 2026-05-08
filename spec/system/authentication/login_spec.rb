@@ -1,16 +1,18 @@
 require "rails_helper"
 
 RSpec.describe "Authentication::Login", type: :system do
-  let!(:user) { create(:core_user, email: "admin@kodim.tech", password: "password123") }
+  let!(:user) { create(:core_user, :with_tenant, email: "admin@kodim.tech", password: "password123") }
 
   scenario "user logs in with valid credentials" do
     visit new_authentication_session_path
+
+    user.admin!
 
     fill_in "Email", with: "admin@kodim.tech"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
 
-    expect(page).to have_current_path(root_path, wait: 10)
+    expect(page).to have_current_path(admin_dashboard_index_path, wait: 10)
   end
 
   scenario "user sees error with invalid credentials" do

@@ -26,5 +26,16 @@ FactoryBot.define do
     first_name { "John" }
     last_name { "Doe" }
     scope { :customer }
+
+    trait :with_tenant do
+      transient do
+        tenant { association(:core_tenant) }
+        role { :member }
+      end
+
+      after(:create) do |user, evaluator|
+        create(:core_tenant_user, tenant: evaluator.tenant, user: user, role: evaluator.role)
+      end
+    end
   end
 end

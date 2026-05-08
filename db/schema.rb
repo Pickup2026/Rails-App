@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_06_040644) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_08_164141) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,16 +42,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_040644) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "core_tenant_users", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "role", default: 1, null: false
+    t.bigint "tenant_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["tenant_id", "user_id"], name: "index_core_tenant_users_on_tenant_id_and_user_id", unique: true
+    t.index ["tenant_id"], name: "index_core_tenant_users_on_tenant_id"
+    t.index ["user_id"], name: "index_core_tenant_users_on_user_id"
+  end
+
   create_table "core_tenants", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
     t.string "identifier", null: false
+    t.integer "industry"
     t.string "name", null: false
+    t.string "phone"
     t.string "slug", null: false
+    t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["identifier"], name: "index_core_tenants_on_identifier", unique: true
+    t.index ["industry"], name: "index_core_tenants_on_industry"
     t.index ["name"], name: "index_core_tenants_on_name", unique: true
     t.index ["slug"], name: "index_core_tenants_on_slug", unique: true
+    t.index ["status"], name: "index_core_tenants_on_status"
   end
 
   create_table "core_users", force: :cascade do |t|
@@ -71,4 +87,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_040644) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "core_tenant_users", "core_tenants", column: "tenant_id"
+  add_foreign_key "core_tenant_users", "core_users", column: "user_id"
 end

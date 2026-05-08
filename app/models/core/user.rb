@@ -24,7 +24,14 @@ class Core::User < ApplicationRecord
 
   enum :scope, { admin: 0, customer: 1 }
 
+  has_many :tenant_users, class_name: "Core::TenantUser", dependent: :destroy
+  has_many :tenants, through: :tenant_users, source: :tenant
+
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: { case_sensitive: false }
   validates :password, presence: true, on: :create
   validates :password, length: { minimum: 8 }, if: -> { new_record? || password.present? }
+
+  def primary_tenant
+    tenants.first
+  end
 end
