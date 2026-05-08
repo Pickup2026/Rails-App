@@ -83,9 +83,6 @@ jobs:
       - name: Set up database
         run: bin/rails db:schema:load
 
-      - name: Sync icon assets
-        run: bundle exec rails generate rails_icons:sync --libraries=lucide
-
       - name: Compile assets
         run: bundle exec rails assets:precompile
 

@@ -55,9 +55,6 @@ COPY . .
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/
 
-# Download icon assets from upstream repos
-RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails generate rails_icons:sync --libraries=lucide
-
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
