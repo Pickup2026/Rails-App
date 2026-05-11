@@ -1,0 +1,56 @@
+# AGENTS.md
+
+## Stack
+
+- Ruby `4.0.2`, Rails `8.1.3`, PostgreSQL, Node `22.22.0`, Yarn.
+- Frontend is Hotwire: Turbo + Stimulus, Tailwind CSS v4 via `@tailwindcss/cli`, JS bundling via esbuild.
+- Auth uses Sorcery core only; sessions live under `Authentication::SessionsController` and `config/routes/authentication.rb` is loaded with `draw(:authentication)`.
+- ViewComponent is used for UI components under `app/components/` with specs under `spec/components/`.
+
+## Commands
+
+- Setup/update deps and DB without starting a server: `bin/setup --skip-server`.
+- `bin/setup` without `--skip-server` ends by execing `bin/dev`.
+- Current `bin/dev` only runs `bin/rails server`; despite `Procfile.dev`, it does not start JS/CSS watchers.
+- JS build: `yarn build`; CSS build: `yarn build:css`; both write to `app/assets/builds/`.
+- Test a file or folder with `bundle exec rspec spec/path`; there is no `bin/rspec` binstub currently.
+- Lint Ruby with `bin/rubocop`; security scan with `bin/brakeman --quiet --no-pager`.
+- Local `bin/ci` runs `bin/setup --skip-server`, `bin/rubocop`, `bin/importmap audit`, and Brakeman, but `bin/importmap` is not present in this repo right now.
+
+## CI And Verification
+
+- GitHub CI has separate jobs for Brakeman, RuboCop, and RSpec; the test job uses Postgres 16 and `DATABASE_URL=postgres://postgres:postgres@localhost:5432/kathy_test`.
+- CI test order is: `yarn install --frozen-lockfile`, `bin/rails db:schema:load`, `bundle exec rails generate rails_icons:sync --libraries=lucide`, `bundle exec rails assets:precompile`, `bundle exec rspec`, then `bundle exec undercover`.
+- Undercover uses SimpleCov branch coverage from `spec/support/undercover.rb`; changed uncovered lines can fail CI.
+- System specs use Cuprite headless Chrome at `1200x800`; default driver is `rack_test`, JS driver is `:cuprite`.
+
+## Architecture Conventions
+
+- Domain models are namespaced with table prefixes; active code currently has `Core::` using `core_` via `app/models/core.rb`.
+- Keep controller logic thin and delegate behavior to services in `app/services/<namespace>/...` exposing `#call`.
+- `acts_as_tenant` is the intended tenant boundary; tenant should come from authenticated user context, not subdomain/header assumptions.
+- Ransack search param is `:query`, not the default `:q`.
+- RubyLLM conventions from `CLAUDE.md`: tools in `app/tools/`, agents in `app/agents/`, prompts in `app/prompts/`, schemas in `app/schemas/`; these directories may not exist yet.
+- WhatsApp webhooks are not implemented; add them under `app/controllers/webhooks/` when needed.
+
+## Specs
+
+- Preserve the repo spec templates in `.claude/rules/specs/`; they contain non-default testing rules.
+- Service specs must not insert DB records; use `instance_double` or `build_stubbed`, and mock collaborators.
+- Controller specs must not insert DB records; assert status/render/redirect and service invocation.
+- System specs may use `create`; reserve `js: true` for real Stimulus/Turbo behavior and assert visible browser behavior only.
+- Factories are namespaced, e.g. `:core_user`, `:core_tenant`, with explicit `class: "Core::..."`.
+
+## Migrations And Generated Files
+
+- `strong_migrations` is enabled with `start_after = 20260502210008`, 10s lock timeout, 1h statement timeout, and auto-analyze.
+- After schema changes, run `bin/rails annotaterb:models:update`; annotations are expected before model/factory/spec class definitions.
+- After adding Stimulus controllers, update `app/javascript/controllers/index.js` with `bin/rails stimulus:manifest:update` or generate via Rails.
+- Rails Icons defaults to Lucide; CI syncs icons with `rails generate rails_icons:sync --libraries=lucide` before assets.
+
+## Config And Deploy Notes
+
+- Active Storage uses local disk in development/test and Cloudflare R2 in production; R2 credentials live in encrypted credentials under `cloudflare.r2.*`.
+- `config/initializers/aws.rb` disables unsupported S3 checksum behavior for Cloudflare R2 compatibility.
+- Production deploy is Kamal to `app.kodim.tech`; `.github/workflows/deploy.yml` runs only after successful CI on `main`.
+- Repo-local OpenCode skills live under `.opencode/skills/`; `linear-pm-task-planner` turns PRDs into Linear-ready tasks after codebase inspection.
