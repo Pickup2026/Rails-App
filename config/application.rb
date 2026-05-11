@@ -39,6 +39,9 @@ module Kathy
     # Don't generate system test files.
     config.generators.system_tests = nil
 
+    config.active_job.queue_adapter = :good_job
+    config.good_job.execution_mode = :async
+
     config.action_mailer.delivery_method = :resend
   end
 end

@@ -34,8 +34,15 @@ port ENV.fetch("PORT", 3000)
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
-# Run the Solid Queue supervisor inside of Puma for single-server deployments.
-plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
+# Manage GoodJob async threads across Puma forks (no-op while WEB_CONCURRENCY=0).
+if ENV.fetch("WEB_CONCURRENCY", 0).to_i > 0
+  before_fork            { GoodJob.shutdown }
+  before_worker_boot     { GoodJob.restart }
+  before_worker_shutdown { GoodJob.shutdown }
+end
+
+MAIN_PID = Process.pid
+at_exit { GoodJob.shutdown if Process.pid == MAIN_PID }
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.

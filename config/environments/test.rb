@@ -39,6 +39,9 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 
+  config.active_job.queue_adapter = :good_job
+  config.good_job.execution_mode = :inline
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 
