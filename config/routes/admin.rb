@@ -5,5 +5,6 @@ Rails.application.routes.draw do
     mount GoodJob::Engine => "good_job"
 
     resources :dashboard, only: :index
+    mount GoodJob::Engine => "good_job"
   end
 end
