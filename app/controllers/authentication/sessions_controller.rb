@@ -3,6 +3,7 @@ module Authentication
     layout "authentication"
 
     skip_before_action :require_login, raise: false
+    before_action -> { redirect_to after_login_path(current_user) if logged_in? }, only: :new
     # TODO: Sorcery brute_force submodule — activar para protección contra fuerza bruta
 
     def new; end
@@ -15,7 +16,7 @@ module Authentication
         redirect_to after_login_path(user)
       else
         flash.now[:alert] = "Email o contraseña incorrectos."
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 

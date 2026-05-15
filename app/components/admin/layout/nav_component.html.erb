@@ -1,0 +1,12 @@
+<nav class="admin-nav">
+  <% NAV_ITEMS.each do |item| %>
+    <a
+      href="<%= path_for(item) %>"
+      class="admin-nav__item"
+      data-active="<%= active?(item[:key]) %>"
+    >
+      <span class="admin-nav__label"><%= item[:label] %></span>
+      <kbd class="admin-nav__kbd">⌘<%= item[:kbd] %></kbd>
+    </a>
+  <% end %>
+</nav>

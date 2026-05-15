@@ -9,6 +9,19 @@ RSpec.describe Authentication::SessionsController, type: :controller do
       get :new
       expect(response).to have_http_status(:ok)
     end
+
+    context "when user is already logged in" do
+      before do
+        allow(controller).to receive(:logged_in?).and_return(true)
+        allow(controller).to receive(:current_user).and_return(user)
+        allow(controller).to receive(:after_login_path).with(user).and_return(customer_dashboard_index_path)
+      end
+
+      it "redirects to after_login_path" do
+        get :new
+        expect(response).to redirect_to(customer_dashboard_index_path)
+      end
+    end
   end
 
   describe "POST #create" do
@@ -44,7 +57,7 @@ RSpec.describe Authentication::SessionsController, type: :controller do
 
       it "returns unprocessable_entity" do
         post :create, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it "sets flash.now alert" do
@@ -59,11 +72,11 @@ RSpec.describe Authentication::SessionsController, type: :controller do
 
     it "calls logout" do
       expect(controller).to receive(:logout)
-      delete :destroy, params: { id: "current" }
+      delete :destroy
     end
 
     it "redirects to login" do
-      delete :destroy, params: { id: "current" }
+      delete :destroy
       expect(response).to redirect_to(new_authentication_session_path)
     end
   end

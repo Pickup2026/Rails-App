@@ -15,3 +15,9 @@ application.register("hello", HelloController)
 
 import PasswordVisibilityController from "./shared/password_visibility_controller"
 application.register("password-visibility", PasswordVisibilityController)
+
+import ThemeController from "./shared/theme_controller"
+application.register("theme", ThemeController)
+
+import UserMenuController from "./shared/user_menu_controller"
+application.register("user-menu", UserMenuController)

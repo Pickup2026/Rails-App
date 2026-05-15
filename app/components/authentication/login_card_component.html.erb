@@ -12,7 +12,7 @@
     <p class="auth-login-card__subtitle">Inicia sesión en tu cuenta de Kodim.</p>
   </div>
 
-  <%= form_with url: authentication_sessions_path, scope: :session, method: :post, data: { controller: "form-submit", form_submit_loading_label_value: "Iniciando sesión…", action: "submit->form-submit#handleSubmit" }, class: "auth-login-card__form" do |f| %>
+  <%= form_with url: authentication_session_path, scope: :session, method: :post, data: { controller: "form-submit", form_submit_loading_label_value: "Iniciando sesión…", action: "submit->form-submit#handleSubmit" }, class: "auth-login-card__form" do |f| %>
 
     <%= render Ui::FormFieldComponent.new(label: "Email", icon: "mail", field_id: "session_email") do %>
       <%= f.email_field :email,

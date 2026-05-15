@@ -8,7 +8,7 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 - **Database**: PostgreSQL
 - **Frontend**: Hotwire (Turbo + Stimulus), Tailwind CSS v4, esbuild
 - **LLM**: RubyLLM gem — tools in `app/tools/`, agents in `app/agents/`, prompts in `app/prompts/`, schemas in `app/schemas/`
-- **Auth**: Sorcery (pending install — see Gemfile comment)
+- **Auth**: Sorcery (`gem 'sorcery', '0.18.0'` — instalado). `authenticates_with_sorcery!` en `Core::User`. `require_login` disponible via `before_action` en controllers.
 - **Multitenancy**: `acts_as_tenant` — tenant resolved from authenticated user's associated tenant
 - **Email**: Resend (configured as ActionMailer delivery method)
 - **State machine**: AASM
@@ -116,3 +116,12 @@ Rules and spec templates in `.claude/rules/specs/`. Before implementing feature,
 - `create` **allowed** — system specs are full integration, unlike services/controllers
 - Validate only what user sees in browser, not business logic
 - Full template: `.claude/rules/specs/system_specs.md`
+
+### ViewComponent
+
+`gem 'view_component', '4.8.0'` — instalado y en uso activo.
+
+- Archivos: `app/components/<namespace>/<name>_component.rb` + `app/components/<namespace>/<name>_component.html.erb`
+- Render en vistas: `render Namespace::NameComponent.new(attr: val)`
+- Specs: `spec/components/<namespace>/<name>_component_spec.rb`, `type: :component`, `render_inline(described_class.new(...))`
+- Usar ViewComponent para UI reusable. Partials solo para fragmentos simples sin lógica.

@@ -1,0 +1,61 @@
+/* Revenue by Product */
+
+.revenue-by-product__title {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0 0 10px;
+  color: var(--muted-fg);
+}
+
+.revenue-by-product__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.revenue-by-product__item {
+  display: block;
+}
+
+.revenue-by-product__name-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.revenue-by-product__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.revenue-by-product__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.revenue-by-product__amount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.revenue-by-product__bar-bg {
+  height: 5px;
+  background: var(--bg-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.revenue-by-product__bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}

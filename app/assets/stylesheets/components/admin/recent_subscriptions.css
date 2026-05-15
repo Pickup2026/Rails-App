@@ -1,0 +1,233 @@
+/* Recent Subscriptions */
+
+.recent-subscriptions {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.recent-subscriptions__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.recent-subscriptions__title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--fg);
+}
+
+.recent-subscriptions__subtitle {
+  font-size: 12px;
+  color: var(--muted-fg);
+  margin: 0;
+}
+
+.recent-subscriptions__filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recent-subscriptions__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  min-width: 180px;
+}
+
+.recent-subscriptions__search svg {
+  color: var(--muted-fg);
+  flex-shrink: 0;
+}
+
+.recent-subscriptions__search input {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--fg);
+  outline: none;
+  width: 100%;
+  font-family: inherit;
+}
+
+.recent-subscriptions__search input::placeholder {
+  color: var(--muted-fg);
+}
+
+.recent-subscriptions__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.recent-subscriptions__filter-btn:hover {
+  background: var(--bg-2);
+}
+
+.recent-subscriptions__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.recent-subscriptions__table thead tr {
+  background: var(--bg-2);
+}
+
+.recent-subscriptions__table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.recent-subscriptions__table th:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.recent-subscriptions__table th:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.recent-subscriptions__table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  vertical-align: middle;
+}
+
+.recent-subscriptions__checkbox-col {
+  width: 40px;
+  text-align: center;
+}
+
+.recent-subscriptions__checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.recent-subscriptions__customer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recent-subscriptions__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fg);
+  flex-shrink: 0;
+}
+
+.recent-subscriptions__customer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recent-subscriptions__customer-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.recent-subscriptions__customer-rfc {
+  font-size: 11px;
+  color: var(--muted-fg);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+.recent-subscriptions__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recent-subscriptions__contact-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.recent-subscriptions__contact-email {
+  font-size: 11px;
+  color: var(--muted-fg);
+}
+
+.recent-subscriptions__mrr-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.recent-subscriptions__mrr {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+.recent-subscriptions__mrr-period {
+  font-size: 11px;
+  color: var(--muted-fg);
+  font-weight: 500;
+}
+
+.recent-subscriptions__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: capitalize;
+}
+
+.recent-subscriptions__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.recent-subscriptions__status--active {
+  background: color-mix(in oklch, var(--success) 12%, transparent);
+  color: var(--success);
+}

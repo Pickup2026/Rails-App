@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./components/ui.css";
 @import "./components/authentication.css";
+@import "./components/admin/index.css";
 
 /* ============================================================
    Kodim Design Tokens — OKLCH

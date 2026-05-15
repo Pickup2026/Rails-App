@@ -1,0 +1,48 @@
+<div class="kpi-card <%= 'kpi-card--featured' if featured? %>">
+  <div class="kpi-card__header">
+    <div class="kpi-card__header-left">
+      <% if kpi.icon.present? %>
+        <%= helpers.icon kpi.icon, width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" }, class: "kpi-card__icon" %>
+      <% end %>
+      <span class="kpi-card__label"><%= kpi.label %></span>
+    </div>
+    <div class="kpi-card__header-right">
+      <% if kpi.period_toggle %>
+        <div class="kpi-card__period-toggle">
+          <button class="kpi-card__period-btn">7d</button>
+          <button class="kpi-card__period-btn kpi-card__period-btn--active">30d</button>
+          <button class="kpi-card__period-btn">90d</button>
+        </div>
+      <% end %>
+      <button class="kpi-card__menu-btn">
+        <%= helpers.icon "ellipsis", width: "16", height: "16", stroke_width: "2", aria: { hidden: "true" } %>
+      </button>
+    </div>
+  </div>
+
+  <div class="kpi-card__body">
+    <span class="kpi-card__value <%= 'kpi-card__value--xl' if featured? %>"><%= kpi.value %></span>
+    <span class="kpi-card__delta <%= delta_class %>">
+      <%= helpers.icon delta_icon, width: "12", height: "12", stroke_width: "2", aria: { hidden: "true" } %>
+      <%= kpi.delta_text || "#{kpi.delta_percent}%" %>
+    </span>
+  </div>
+
+  <% if kpi.subtitle.present? %>
+    <p class="kpi-card__subtitle"><%= kpi.subtitle %></p>
+  <% end %>
+
+  <div class="kpi-card__chart">
+    <% if kpi.chart_type == "area" %>
+      <%= area_chart_svg %>
+    <% else %>
+      <%= sparkline_svg %>
+    <% end %>
+  </div>
+
+  <% if featured? %>
+    <div class="kpi-card__footer">
+      <%= content %>
+    </div>
+  <% end %>
+</div>

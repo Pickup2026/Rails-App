@@ -1,0 +1,30 @@
+<header class="admin-header">
+  <div class="admin-header__brand">
+    <div class="admin-header__logo">
+      <%= helpers.icon "layout-dashboard", width: "20", height: "20", stroke_width: "2", aria: { hidden: "true" } %>
+    </div>
+    <div class="admin-header__brand-text">
+      <span class="admin-header__brand-name">Kodim</span>
+      <span class="admin-header__brand-kicker">ADMIN</span>
+    </div>
+  </div>
+
+  <%= render Admin::Layout::NavComponent.new(nav_badges: nav_badges) %>
+
+  <div class="admin-header__actions">
+    <%= render Admin::Layout::ThemeToggleComponent.new %>
+
+    <button type="button" class="admin-header__icon-btn" aria-label="Notificaciones">
+      <%= helpers.icon "bell", width: "16", height: "16", stroke_width: "2", aria: { hidden: "true" } %>
+    </button>
+
+    <button type="button" class="admin-header__icon-btn" aria-label="Configuración">
+      <%= helpers.icon "settings", width: "16", height: "16", stroke_width: "2", aria: { hidden: "true" } %>
+    </button>
+
+    <% user = current_user || helpers.current_user %>
+    <% if user %>
+      <%= render Admin::Layout::UserMenuComponent.new(user: user) %>
+    <% end %>
+  </div>
+</header>

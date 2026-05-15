@@ -1,0 +1,17 @@
+<div class="revenue-by-product">
+  <h3 class="revenue-by-product__title">Revenue by product</h3>
+  <div class="revenue-by-product__list">
+    <% rows.each do |row| %>
+      <div class="revenue-by-product__item" data-product="<%= row.product %>">
+        <div class="revenue-by-product__name-wrap">
+          <span class="revenue-by-product__dot" style="background-color: <%= row.color %>"></span>
+          <span class="revenue-by-product__name"><%= row.product.to_s.capitalize %></span>
+          <span class="revenue-by-product__amount"><%= row.amount %></span>
+        </div>
+        <div class="revenue-by-product__bar-bg">
+          <div class="revenue-by-product__bar-fill" style="width: <%= row.percent %>%; background-color: <%= row.color %>"></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

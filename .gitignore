@@ -47,3 +47,4 @@ coverage
 /config/credentials/*.key
 
 .claude/plans
+.opencode/plans/

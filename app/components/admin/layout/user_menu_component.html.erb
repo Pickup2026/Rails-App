@@ -1,0 +1,50 @@
+<div class="user-menu" data-controller="user-menu">
+  <button
+    type="button"
+    class="user-menu__avatar"
+    data-action="click->user-menu#toggle"
+    aria-label="Menú de usuario"
+    aria-haspopup="true"
+  >
+    <%= initials %>
+  </button>
+
+  <div class="user-menu__panel" data-user-menu-target="panel" hidden>
+    <div class="user-menu__identity">
+      <div class="user-menu__avatar user-menu__avatar--lg"><%= initials %></div>
+      <div class="user-menu__identity-text">
+        <div class="user-menu__name"><%= display_name %></div>
+        <div class="user-menu__email"><%= user.email %></div>
+      </div>
+    </div>
+
+    <div class="user-menu__section">
+      <a href="#" class="user-menu__item">
+        <%= helpers.icon "user", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" }, class: "user-menu__item-icon" %>
+        Perfil
+      </a>
+      <a href="#" class="user-menu__item">
+        <%= helpers.icon "settings", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" }, class: "user-menu__item-icon" %>
+        Configuración
+      </a>
+      <a href="#" class="user-menu__item">
+        <%= helpers.icon "key", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" }, class: "user-menu__item-icon" %>
+        API Keys
+      </a>
+    </div>
+
+    <div class="user-menu__section">
+      <a href="#" class="user-menu__item">
+        <%= helpers.icon "circle-question-mark", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" }, class: "user-menu__item-icon" %>
+        Ayuda
+      </a>
+    </div>
+
+    <div class="user-menu__section user-menu__section--danger">
+      <%= button_to authentication_session_path, method: :delete, class: "user-menu__item user-menu__item--danger" do %>
+        <%= helpers.icon "log-out", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" }, class: "user-menu__item-icon" %>
+        Cerrar sesión
+      <% end %>
+    </div>
+  </div>
+</div>

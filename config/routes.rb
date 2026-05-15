@@ -12,7 +12,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-  root "rails/health#show"
+  root "authentication/sessions#new"
 
   draw(:admin)
   draw(:customer)

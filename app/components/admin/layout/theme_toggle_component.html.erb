@@ -1,0 +1,11 @@
+<div data-controller="theme" class="theme-toggle">
+  <button
+    type="button"
+    data-action="click->theme#toggle"
+    class="theme-toggle__button"
+    aria-label="Cambiar tema"
+  >
+    <%= helpers.icon "sun", width: "18", height: "18", stroke_width: "2", aria: { hidden: "true" }, class: "theme-toggle__icon theme-toggle__icon--light" %>
+    <%= helpers.icon "moon", width: "18", height: "18", stroke_width: "2", aria: { hidden: "true" }, class: "theme-toggle__icon theme-toggle__icon--dark" %>
+  </button>
+</div>

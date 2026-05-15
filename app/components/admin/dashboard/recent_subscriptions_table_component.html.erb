@@ -1,0 +1,77 @@
+<div class="recent-subscriptions">
+  <div class="recent-subscriptions__header">
+    <div>
+      <h3 class="recent-subscriptions__title">Recent subscriptions</h3>
+      <p class="recent-subscriptions__subtitle">Showing 7 of 1,248 active customers</p>
+    </div>
+    <div class="recent-subscriptions__filters">
+      <div class="recent-subscriptions__search">
+        <%= helpers.icon "search", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" } %>
+        <input type="text" placeholder="Filter customers..." />
+      </div>
+      <button class="recent-subscriptions__filter-btn">
+        <%= helpers.icon "sliders-horizontal", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" } %>
+        Status
+      </button>
+      <button class="recent-subscriptions__filter-btn">
+        Plan
+        <%= helpers.icon "chevron-down", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" } %>
+      </button>
+    </div>
+  </div>
+
+  <table class="recent-subscriptions__table">
+    <thead>
+      <tr>
+        <th class="recent-subscriptions__checkbox-col">
+          <input type="checkbox" class="recent-subscriptions__checkbox" />
+        </th>
+        <th>Customer</th>
+        <th>Plan</th>
+        <th>Contact</th>
+        <th class="recent-subscriptions__mrr-col">MRR</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <tr>
+          <td class="recent-subscriptions__checkbox-col">
+            <input type="checkbox" class="recent-subscriptions__checkbox" />
+          </td>
+          <td>
+            <div class="recent-subscriptions__customer">
+              <div class="recent-subscriptions__avatar" style="background-color: <%= row.avatar_bg %>">
+                <%= row.avatar_initials %>
+              </div>
+              <div class="recent-subscriptions__customer-info">
+                <span class="recent-subscriptions__customer-name"><%= row.customer_name %></span>
+                <span class="recent-subscriptions__customer-rfc"><%= row.rfc %></span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="plan-badge <%= plan_badge_class(row.plan) %>">
+              <%= row.plan %>
+            </span>
+          </td>
+          <td>
+            <div class="recent-subscriptions__contact">
+              <span class="recent-subscriptions__contact-name"><%= row.contact_name %></span>
+              <span class="recent-subscriptions__contact-email"><%= row.contact %></span>
+            </div>
+          </td>
+          <td class="recent-subscriptions__mrr-col">
+            <span class="recent-subscriptions__mrr"><%= row.mrr %>/<span class="recent-subscriptions__mrr-period">mo</span></span>
+          </td>
+          <td>
+            <span class="recent-subscriptions__status recent-subscriptions__status--<%= row.status %>">
+              <span class="recent-subscriptions__status-dot"></span>
+              <%= row.status.capitalize %>
+            </span>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
