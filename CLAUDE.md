@@ -5,22 +5,40 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 ## Stack
 
 - **Ruby** 4.0.2 / **Rails** 8.1.3 / **Node** 22.22.0
-- **Database**: PostgreSQL
-- **Frontend**: Hotwire (Turbo + Stimulus), Tailwind CSS v4, esbuild
-- **LLM**: RubyLLM gem — tools in `app/tools/`, agents in `app/agents/`, prompts in `app/prompts/`, schemas in `app/schemas/`
-- **Auth**: Sorcery (`gem 'sorcery', '0.18.0'` — instalado). `authenticates_with_sorcery!` en `Core::User`. `require_login` disponible via `before_action` en controllers.
-- **Multitenancy**: `acts_as_tenant` — tenant resolved from authenticated user's associated tenant
-- **Email**: Resend (configured as ActionMailer delivery method)
-- **State machine**: AASM
-- **Env vars**: Doppler
-- **Deploy**: Hetzner
+- **Database**: PostgreSQL — Neon en prod (branching dev/test/prod), local en dev
+- **Background jobs**: GoodJob (`gem 'good_job', '~> 4.9'`) — NO Solid Queue. Inicia junto con `bin/dev` vía Procfile.dev.
+- **Storage**: Cloudflare R2 vía Active Storage — activo en prod (`cloudflare.r2.*` en credentials, `config/initializers/aws.rb`)
+- **Frontend**: Hotwire (Turbo + Stimulus), Tailwind CSS v4 via `@tailwindcss/cli`, esbuild — NO React, NO Vite
+- **LLM**: RubyLLM gem — tools en `app/tools/`, agents en `app/agents/`, prompts en `app/prompts/`, schemas en `app/schemas/`
+- **Auth**: Sorcery (`gem 'sorcery', '0.18.0'`) — NO Devise. `authenticates_with_sorcery!` en `Core::User`. `require_login` via `before_action` en controllers.
+- **Multitenancy**: `acts_as_tenant` (`gem 'acts_as_tenant', '1.0.1'`) — NO apartment, NO subdomain. Tenant desde `current_user.tenant`.
+- **UI components**: ViewComponent (`gem 'view_component', '4.8.0'`) — para UI reutilizable con lógica. Partials para markup simple.
+- **Icons**: Rails Icons con Lucide — CI sincroniza con `rails generate rails_icons:sync --libraries=lucide` antes de assets.
+- **Email**: Resend (`gem 'resend', '1.3.0'`) — ActionMailer delivery method.
+- **State machine**: AASM (`gem 'aasm', '5.5.2'`)
+- **Env vars**: Doppler (secretos sensibles van a Rails credentials)
+- **Deploy**: Kamal 2 en Hetzner (`app.kodim.tech`)
+
+## Lo que NO hacer
+
+Decisiones no-negociables — Claude Code NO debe sugerir estas alternativas:
+
+- **No Devise** — Sorcery es el gem de auth.
+- **No API REST puro** — monolito server-rendered con Hotwire. JSON solo para webhooks, integraciones externas y Turbo Streams que lo requieran.
+- **No React ni Vite** — el frontend vive en Rails views + Tailwind + Stimulus.
+- **No Solid Queue** — GoodJob es el adaptador de Active Job.
+- **No subdomain strategy en `acts_as_tenant`** — el tenant viene del usuario autenticado, no del host.
+- **No `apartment` gem** — `acts_as_tenant` es la única estrategia multi-tenancy.
+- **No `.env` commiteados** — Doppler para env vars no-secretas, Rails credentials para secretos.
+- **No ViewComponent para markup sin lógica** — usar partial. ViewComponent cuando hay lógica de presentación.
 
 ## Commands
 
 ```bash
-bin/dev          # Start dev server (Rails + esbuild + Tailwind via Procfile.dev)
-bin/rails s      # Rails only
-bin/ci           # Full local CI: setup, rubocop, importmap audit, brakeman
+bin/setup --skip-server            # Setup deps + DB, sin levantar servidor
+bin/dev                            # Start dev server (Rails + esbuild + Tailwind + GoodJob via Procfile.dev)
+bin/rails s                        # Rails only
+bin/ci                             # Full local CI: setup, rubocop, importmap audit, brakeman
 
 bin/rspec                          # All specs
 bin/rspec spec/models/             # Single folder
@@ -33,6 +51,10 @@ bin/brakeman --quiet --no-pager    # Security scan
 bin/rails db:migrate               # Run migrations
 bin/rails db:schema:load           # Load schema (faster than migrate from scratch)
 bin/rails annotaterb:models:update # Re-annotate models after schema change
+bin/rails stimulus:manifest:update # Actualizar app/javascript/controllers/index.js al agregar Stimulus controllers
+
+yarn build                         # Manual JS build (solo si bin/dev no está corriendo)
+yarn build:css                     # Manual CSS build (solo si bin/dev no está corriendo)
 ```
 
 ## Architecture
@@ -41,12 +63,18 @@ bin/rails annotaterb:models:update # Re-annotate models after schema change
 
 Models organized by domain namespace with matching table prefixes:
 
-| Namespace | Table prefix | Status |
-|-----------|-------------|--------|
-| `Core::` | `core_` | Active — tenant, user, auth |
-| `Kalendar::` | `kalendar_` | Planned |
+| Namespace | Table prefix | Scope | Estado |
+|-----------|-------------|-------|--------|
+| `Core::` | `core_` | Models, controllers, views | Active — tenant, user, auth |
+| `Kalendar::` | `kalendar_` | Models, controllers, views | Planned |
+| `Admin::` | — (solo controllers/views) | Panel interno `/admin` | Active |
+| `Customer::` | — (solo controllers/views) | Panel del tenant `/customer` | Active |
+| `Authentication::` | — (solo controllers) | Sesiones Sorcery | Active |
+| `Kathy::` | `kathy_` | Models, services, controllers | Planned — agente WhatsApp |
 
-Each namespace module defines `self.table_name_prefix`. Example: `app/models/core.rb`.
+> `Admin::`, `Customer::` y `Authentication::` son namespaces de controllers/views únicamente — no tienen modelos ActiveRecord propios ni `table_name_prefix`.
+
+Each namespace module with AR models defines `self.table_name_prefix`. Example: `app/models/core.rb`.
 
 ### Multi-tenancy
 
@@ -125,3 +153,7 @@ Rules and spec templates in `.claude/rules/specs/`. Before implementing feature,
 - Render en vistas: `render Namespace::NameComponent.new(attr: val)`
 - Specs: `spec/components/<namespace>/<name>_component_spec.rb`, `type: :component`, `render_inline(described_class.new(...))`
 - Usar ViewComponent para UI reusable. Partials solo para fragmentos simples sin lógica.
+
+## Nota
+
+Este archivo es **living documentation** — se actualiza cada vez que se toma una decisión de arquitectura relevante. Ver también `AGENTS.md` (mismo contenido en formato compatible con OpenCode).

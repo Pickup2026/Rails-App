@@ -11,9 +11,9 @@
 
 - Setup/update deps and DB without starting a server: `bin/setup --skip-server`.
 - `bin/setup` without `--skip-server` ends by execing `bin/dev`.
-- Current `bin/dev` only runs `bin/rails server`; despite `Procfile.dev`, it does not start JS/CSS watchers.
+- `bin/dev` runs foreman with `Procfile.dev` (web: rails server, js: yarn build --watch, css: yarn build:css --watch, worker: GoodJob); foreman is installed automatically on first run.
 - JS build: `yarn build`; CSS build: `yarn build:css`; both write to `app/assets/builds/`.
-- Test a file or folder with `bundle exec rspec spec/path`; there is no `bin/rspec` binstub currently.
+- Test a file or folder with `bin/rspec spec/path`; a `bin/rspec` binstub exists.
 - Lint Ruby with `bin/rubocop`; security scan with `bin/brakeman --quiet --no-pager`.
 - Local `bin/ci` runs `bin/setup --skip-server`, `bin/rubocop`, `bin/importmap audit`, and Brakeman, but `bin/importmap` is not present in this repo right now.
 
@@ -53,4 +53,4 @@
 - Active Storage uses local disk in development/test and Cloudflare R2 in production; R2 credentials live in encrypted credentials under `cloudflare.r2.*`.
 - `config/initializers/aws.rb` disables unsupported S3 checksum behavior for Cloudflare R2 compatibility.
 - Production deploy is Kamal to `app.kodim.tech`; `.github/workflows/deploy.yml` runs only after successful CI on `main`.
-- Repo-local OpenCode skills live under `.opencode/skills/`; `linear-pm-task-planner` turns PRDs into Linear-ready tasks after codebase inspection.
+- Repo-local OpenCode skills live under `.opencode/skills/`; `sdd-implement` implements `.claude/plans/*.md` plan files following the SDD red-green workflow.
