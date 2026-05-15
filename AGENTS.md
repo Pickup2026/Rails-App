@@ -54,3 +54,14 @@
 - `config/initializers/aws.rb` disables unsupported S3 checksum behavior for Cloudflare R2 compatibility.
 - Production deploy is Kamal to `app.kodim.tech`; `.github/workflows/deploy.yml` runs only after successful CI on `main`.
 - Repo-local OpenCode skills live under `.opencode/skills/`; `sdd-implement` implements `.claude/plans/*.md` plan files following the SDD red-green workflow.
+
+## Context Files
+
+The following directories contain architecture documentation and implementation rules.
+Load them as context at the start of any session to avoid re-exploring the codebase:
+
+- `.claude/docs/` — architecture, auth, multi-tenancy, conventions, phases
+- `.claude/rules/` — implementation rules per layer (models, services, components, factories, jobs)
+- `.claude/rules/specs/` — spec templates (models, services, controllers, system specs)
+
+> When updating `CLAUDE.md`, update `AGENTS.md` in the same commit. They are the single source of truth for Claude Code and OpenCode respectively.

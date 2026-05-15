@@ -11,7 +11,7 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 - **Frontend**: Hotwire (Turbo + Stimulus), Tailwind CSS v4 via `@tailwindcss/cli`, esbuild — NO React, NO Vite
 - **LLM**: RubyLLM gem — tools en `app/tools/`, agents en `app/agents/`, prompts en `app/prompts/`, schemas en `app/schemas/`
 - **Auth**: Sorcery (`gem 'sorcery', '0.18.0'`) — NO Devise. `authenticates_with_sorcery!` en `Core::User`. `require_login` via `before_action` en controllers.
-- **Multitenancy**: `acts_as_tenant` (`gem 'acts_as_tenant', '1.0.1'`) — NO apartment, NO subdomain. Tenant desde `current_user.tenant`.
+- **Multitenancy**: `acts_as_tenant` (`gem 'acts_as_tenant', '1.0.1'`) — NO apartment, NO subdomain. Tenant desde `current_user.primary_tenant`.
 - **UI components**: ViewComponent (`gem 'view_component', '4.8.0'`) — para UI reutilizable con lógica. Partials para markup simple.
 - **Icons**: Rails Icons con Lucide — CI sincroniza con `rails generate rails_icons:sync --libraries=lucide` antes de assets.
 - **Email**: Resend (`gem 'resend', '1.3.0'`) — ActionMailer delivery method.
@@ -157,3 +157,5 @@ Rules and spec templates in `.claude/rules/specs/`. Before implementing feature,
 ## Nota
 
 Este archivo es **living documentation** — se actualiza cada vez que se toma una decisión de arquitectura relevante. Ver también `AGENTS.md` (mismo contenido en formato compatible con OpenCode).
+
+> Al actualizar `CLAUDE.md`, actualizar `AGENTS.md` en el mismo commit. Son fuente única de verdad para Claude Code y OpenCode respectivamente.

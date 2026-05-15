@@ -56,7 +56,9 @@ Read:
 
 - `AGENTS.md`
 - the provided plan file
-- `.claude/rules/specs/*.md` if present
+- `.claude/docs/*.md` if present — architecture context
+- `.claude/rules/*.md` if present — implementation conventions
+- `.claude/rules/specs/*.md` if present — spec templates
 
 Repository rules override the plan when they conflict.
 
