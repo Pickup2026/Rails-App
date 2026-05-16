@@ -1,0 +1,29 @@
+<dialog class="ui-modal" <%= "id=\"#{id}\"".html_safe if id %> data-controller="modal" data-action="click->modal#closeOnBackdrop">
+  <div class="ui-modal__panel">
+    <div class="ui-modal__header">
+      <div class="ui-modal__header-start">
+        <% if icon.present? %>
+          <span class="ui-modal__icon-wrap">
+            <%= helpers.icon icon, width: "20", height: "20", stroke_width: "1.5" %>
+          </span>
+        <% end %>
+        <div class="ui-modal__heading">
+          <h2 class="ui-modal__title"><%= title %></h2>
+          <% if description.present? %>
+            <p class="ui-modal__description"><%= description %></p>
+          <% end %>
+        </div>
+      </div>
+      <button type="button" class="ui-modal__close" aria-label="Close" data-action="modal#close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="ui-modal__body">
+      <%= content %>
+    </div>
+  </div>
+</dialog>

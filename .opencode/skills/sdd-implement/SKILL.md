@@ -146,6 +146,7 @@ Rules:
 - Use partials for simple repeated server-rendered markup.
 - Prefer Turbo and Hotwire over custom JavaScript.
 - Add Stimulus only for client-side behavior that cannot be handled by HTML or Turbo.
+- Admin modals use the Turbo Frame pattern: layout provides `turbo_frame_tag :modal`, links use `data-turbo-frame="modal"`, Stimulus `modal_controller` opens `<dialog>` on `connect()`, Turbo Stream clears modal and calls `turbo_stream.refresh request_id: nil` on success so `index` reloads the listing. No per-row pre-rendered modals, no `params[:modal]` branching, no loading index collections from `create`/`update` just to render tables.
 
 Do not implement anything listed in `Out of scope`.
 

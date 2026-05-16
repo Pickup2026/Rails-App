@@ -4,6 +4,9 @@
 
 import { application } from "./application"
 
+import DatatableController from "./shared/datatable_controller"
+application.register("datatable", DatatableController)
+
 import FormSubmitController from "./shared/form_submit_controller"
 application.register("form-submit", FormSubmitController)
 
@@ -21,3 +24,6 @@ application.register("theme", ThemeController)
 
 import UserMenuController from "./shared/user_menu_controller"
 application.register("user-menu", UserMenuController)
+
+import ModalController from "./shared/modal_controller"
+application.register("modal", ModalController)

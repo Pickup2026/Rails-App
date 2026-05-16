@@ -22,6 +22,8 @@
 class Core::User < ApplicationRecord
   authenticates_with_sorcery!
 
+  attribute :scope, :integer, default: 0
+
   enum :scope, { admin: 0, customer: 1 }
 
   has_many :tenant_users, class_name: "Core::TenantUser", dependent: :destroy
@@ -33,5 +35,13 @@ class Core::User < ApplicationRecord
 
   def primary_tenant
     tenants.first
+  end
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[created_at email first_name id last_name scope updated_at]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[]
   end
 end

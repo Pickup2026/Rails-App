@@ -1,0 +1,9 @@
+<%= turbo_frame_tag :modal do %>
+  <%= render Ui::ModalComponent.new(
+    title: "Editar admin",
+    description: "Editar usuario administrador.",
+    icon: "user"
+  ) do %>
+    <%= render "form", user: @user, modal: true %>
+  <% end %>
+<% end %>

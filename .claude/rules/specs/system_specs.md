@@ -82,6 +82,19 @@ expect(page).to have_css('turbo-frame#id')
 # Turbo streams (verify resulting DOM, not the stream itself)
 expect(page).to have_css('#updated-element', text: 'new content')
 
+# Turbo Frame modal pattern
+expect(page).to have_css('dialog.ui-modal[open]')  # modal opened via Stimulus connect
+within('dialog.ui-modal', text: 'Title') do
+  fill_in 'Field', with: 'value'
+  click_button 'Submit'
+end
+
+# Actions in <details> dropdown must be triggered (not clicked)
+within('tr', text: 'record@example.com') do
+  find('summary.ui-datatable__action-menu-btn').click
+  find('a', text: 'Editar').trigger('click')
+end
+
 # Forms
 fill_in 'Name', with: 'Value'
 select 'Option', from: 'Select field'

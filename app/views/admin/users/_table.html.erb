@@ -1,0 +1,33 @@
+<div id="admin-users-table">
+  <%= search_form_for @q, url: admin_users_path do |f| %>
+    <%= render Ui::DatatableComponent.new(
+      collection: @users,
+      columns: [
+        Ui::DatatableComponent::Column.new(key: :id,    label: "User ID", type: :id_badge),
+        Ui::DatatableComponent::Column.new(key: :self,  label: "User",    type: :avatar_with_subtitle),
+        Ui::DatatableComponent::Column.new(key: :scope, label: "Role",    type: :role_badge),
+        Ui::DatatableComponent::Column.new(key: :self,  label: "Actions", type: :actions,
+          options: {
+            edit_path:   ->(u) { edit_admin_user_path(u) },
+            edit_data:   ->(u) { { turbo_frame: "modal" } },
+            delete_path: ->(u) { admin_user_path(u) },
+            delete_disabled: ->(u) { u.id == current_user.id }
+          }
+        ),
+      ],
+      pagy:        @pagy,
+      search_form: f,
+      title:       "All users",
+      count_label: "users",
+      role_filter: {
+        attribute: :scope_eq,
+        label: "Role",
+        options: Core::User.scopes.map { |scope, value| [scope.humanize, value] }
+      },
+      rows_options: [5, 10, 25, 50],
+      new_path:    new_admin_user_path,
+      new_label:   "Nuevo admin",
+      new_data:    { turbo_frame: "modal" }
+    ) %>
+  <% end %>
+</div>

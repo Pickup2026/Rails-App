@@ -1,0 +1,92 @@
+<div class="ui-datatable" data-testid="datatable" data-controller="datatable">
+  <div class="ui-datatable__header">
+    <div class="ui-datatable__heading">
+      <h2 class="ui-datatable__title"><%= title %></h2>
+      <span class="ui-datatable__count"><%= total_count %> <%= count_label %></span>
+    </div>
+
+    <% if searchable? %>
+      <div class="ui-datatable__toolbar">
+        <div class="ui-datatable__search">
+          <svg class="ui-datatable__search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <%= search_form.search_field :first_name_or_last_name_or_email_cont,
+                placeholder: "Search by name, email, org...",
+                data: { testid: "search-input" },
+                class: "ui-datatable__search-input" %>
+        </div>
+
+        <% if role_filter? %>
+          <%= search_form.select role_filter.fetch(:attribute),
+                role_filter.fetch(:options),
+                { include_blank: role_filter.fetch(:label, "Role") },
+                class: "ui-datatable__filter-select",
+                data: { action: "change->datatable#submitForm" } %>
+        <% else %>
+          <button type="button" class="ui-datatable__filter-btn" disabled>Role</button>
+        <% end %>
+
+        <% if status_filter? %>
+          <%= search_form.select status_filter.fetch(:attribute),
+                status_filter.fetch(:options),
+                { include_blank: status_filter.fetch(:label, "Status") },
+                class: "ui-datatable__filter-select",
+                data: { action: "change->datatable#submitForm" } %>
+        <% else %>
+          <button type="button" class="ui-datatable__filter-btn" disabled>Status</button>
+        <% end %>
+
+        <button type="submit" data-testid="search-submit" class="ui-datatable__submit">Search</button>
+      </div>
+    <% end %>
+
+    <% if new_button? %>
+      <%= link_to new_label, new_path, data: { testid: "new-button" }.merge(new_data), class: "ui-datatable__btn ui-datatable__btn--primary" %>
+    <% end %>
+  </div>
+
+  <div class="ui-datatable__table-wrap">
+    <table class="ui-datatable__table">
+      <thead>
+        <tr>
+          <th class="ui-datatable__checkbox-col">
+            <input class="ui-datatable__checkbox" type="checkbox" data-datatable-target="checkboxAll" data-action="change->datatable#toggleAll">
+          </th>
+          <% columns.each do |col| %>
+            <th class="<%= "ui-datatable__actions-col" if col.type == :actions %>"><%= col.label %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% collection.each do |row| %>
+          <tr data-datatable-target="row">
+            <td class="ui-datatable__checkbox-col">
+              <input class="ui-datatable__checkbox" type="checkbox" data-datatable-target="checkboxRow" data-action="change->datatable#toggleRow">
+            </td>
+            <% columns.each do |col| %>
+              <td class="<%= "ui-datatable__actions-col" if col.type == :actions %>"><%= render_cell(row, col) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if paginated? %>
+    <div class="ui-datatable__footer" data-testid="pagination">
+      <span class="ui-datatable__results"><%= result_range_label %></span>
+      <div class="ui-datatable__pagination">
+        <%== pagy.series_nav %>
+      </div>
+      <label class="ui-datatable__rows">
+        <span>Rows</span>
+        <%= select_tag rows_param,
+              options_for_select(rows_options, rows_value),
+              class: "ui-datatable__rows-select",
+              data: { action: "change->datatable#submitForm" } %>
+      </label>
+    </div>
+  <% end %>
+</div>

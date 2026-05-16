@@ -30,8 +30,10 @@
 - Keep controller logic thin and delegate behavior to services in `app/services/<namespace>/...` exposing `#call`.
 - `acts_as_tenant` is the intended tenant boundary; tenant should come from authenticated user context, not subdomain/header assumptions.
 - Ransack search param is `:query`, not the default `:q`.
+- Pagy defaults live in `config/initializers/pagy.rb`: default `limit` is 25, client `max_limit` is 50, and datatable row selectors should offer `[5, 10, 25, 50]`. Do not add per-controller `rows_limit` whitelist helpers; let Pagy resolve and clamp `params[:limit]`.
 - RubyLLM conventions from `CLAUDE.md`: tools in `app/tools/`, agents in `app/agents/`, prompts in `app/prompts/`, schemas in `app/schemas/`; these directories may not exist yet.
 - WhatsApp webhooks are not implemented; add them under `app/controllers/webhooks/` when needed.
+- Admin modals use Turbo Frame pattern: layout provides `turbo_frame_tag :modal`, links use `data-turbo-frame="modal"`, Stimulus `modal_controller` opens `<dialog>` on `connect()`, Turbo Stream clears modal and calls `turbo_stream.refresh request_id: nil` on success so `index` reloads the listing. No per-row pre-rendered modals, no `params[:modal]` branching, no loading index collections or listing helpers from `create`/`update` just to render tables.
 
 ## Specs
 

@@ -3,7 +3,7 @@ module Admin
     class NavComponent < ViewComponent::Base
       NAV_ITEMS = [
         { key: "dashboard", label: "Dashboard", path: :admin_dashboard_index_path, kbd: "D" },
-        { key: "users",     label: "Users",     path: nil,                          kbd: "U" },
+        { key: "users",     label: "Users",     path: :admin_users_path,             kbd: "U" },
         { key: "customers", label: "Customers", path: nil,                          kbd: "C" },
         { key: "payments",  label: "Payments",  path: nil,                          kbd: "P" }
       ].freeze
@@ -22,7 +22,11 @@ module Admin
       end
 
       def active?(key)
-        helpers.controller_path == "admin/dashboard" && key == "dashboard"
+        case key
+        when "dashboard" then helpers.controller_path == "admin/dashboard"
+        when "users"     then helpers.controller_path == "admin/users"
+        else false
+        end
       end
     end
   end

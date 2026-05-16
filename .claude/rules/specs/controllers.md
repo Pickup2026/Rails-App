@@ -94,3 +94,61 @@ before { ActsAsTenant.current_tenant = create(:tenant) }
 app/controllers/namespace/models_controller.rb
 spec/controllers/namespace/models_controller_spec.rb
 ```
+
+## Turbo Frame / Turbo Stream testing in controller specs
+
+### Guarding modal-only actions
+
+Controllers that serve `new`/`edit` only for Turbo Frame requests should use:
+
+```ruby
+before_action :ensure_modal_frame_request, only: %i[new edit]
+
+def ensure_modal_frame_request
+  redirect_to namespace_models_path unless turbo_frame_request?
+end
+```
+
+Spec:
+
+```ruby
+describe 'GET #new' do
+  context 'with turbo frame request' do
+    it 'returns 200' do
+      @request.headers['Turbo-Frame'] = 'modal'
+      get :new
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  context 'without turbo frame request' do
+    it 'redirects to index' do
+      get :new
+      expect(response).to redirect_to(namespace_models_path)
+    end
+  end
+end
+```
+
+### Turbo Stream success responses
+
+For modal create/update success, keep mutation actions thin. Do not load index collections in `create`/`update` just to render tables. Use Turbo Stream templates that clear the modal and refresh the current page:
+
+```erb
+<%= turbo_stream.update "modal", "" %>
+<%= turbo_stream.refresh request_id: nil %>
+```
+
+`request_id: nil` is required because Turbo ignores refresh actions tagged with the current request id. Controller specs should assert status and media type; system specs should verify the refreshed browser-visible DOM.
+
+```ruby
+describe 'POST #create' do
+  context 'when service succeeds (Turbo Stream)' do
+    it 'responds with turbo stream' do
+      post :create, params: params, as: :turbo_stream
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+    end
+  end
+end
+```

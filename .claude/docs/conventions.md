@@ -49,6 +49,14 @@ app/components/namespace/name_component.html.erb
 - **Inheritance:** always inherit from the namespace `BaseController` (`Admin::BaseController`, `Customer::BaseController`).
 - **No business logic** in controllers.
 
+## Pagination
+
+- Pagy defaults live in `config/initializers/pagy.rb`.
+- Default page size is `Pagy::OPTIONS[:limit] = 25`.
+- Client-requested page size is clamped by `Pagy::OPTIONS[:max_limit] = 50`.
+- Datatable row selectors should offer `[5, 10, 25, 50]`.
+- Do not add per-controller helpers like `rows_limit`; call `pagy(relation)` and let Pagy resolve `params[:limit]`.
+
 ## Jobs
 
 - **Adapter:** GoodJob — **not** Solid Queue, **not** Sidekiq.
@@ -72,5 +80,19 @@ app/components/namespace/name_component.html.erb
 ## Turbo / Stimulus
 
 - Turbo is installed via Hotwire.
-- There are no custom Stimulus controllers yet — only the default `hello_controller.js`.
-- When adding a controller: place it in `app/javascript/controllers/<name>_controller.js` and run `bin/rails stimulus:manifest:update`.
+- Stimulus controllers live in `app/javascript/controllers/<namespace>/<name>_controller.js`.
+- After adding a controller, run `bin/rails stimulus:manifest:update`.
+
+### Turbo Dialog Modals (admin panel)
+
+Admin modals use a single `<%= turbo_frame_tag :modal %>` in the layout. Pattern:
+
+1. **Layout** provides the empty `turbo_frame_tag :modal` frame.
+2. **Links** use `data-turbo-frame="modal"` to load `new`/`edit` actions into the modal frame.
+3. **Controllers** guard modal-only actions with `before_action :ensure_modal_frame_request` (redirects if not a Turbo Frame request).
+4. **Views** (`new.html.erb` / `edit.html.erb`) render `<%= turbo_frame_tag :modal %>` wrapping `Ui::ModalComponent`.
+5. **Stimulus `modal_controller`** on `<dialog>`: `connect()` calls `showModal()`, `closeOnBackdrop` closes dialog, `close` closes dialog and clears the modal frame.
+6. **Success** responses use Turbo Stream (`create.turbo_stream.erb` / `update.turbo_stream.erb`): update modal frame to `""` and call `turbo_stream.refresh request_id: nil` so `index` reloads the listing.
+7. **Failure** responses render `new`/`edit` with status 422 — the modal stays open with errors.
+
+No per-row pre-rendered modals. No `params[:modal]` branching. No `@new_user_modal_open` / `@edit_user_modal_open` ivars. Do not load index collections or listing helpers from `create`/`update` just to render tables; mutation actions mutate and respond, while `index` prepares the listing.

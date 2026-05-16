@@ -1,0 +1,36 @@
+/* ──────────────────────────────────────────────────────────
+   Ui::PrimaryButtonComponent
+   ────────────────────────────────────────────────────────── */
+
+.ui-primary-button {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--accent);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1), inset 0 1px 0 rgba(255, 255, 255, .15);
+  opacity: 1;
+  font-family: inherit;
+  transition: opacity .12s, transform .12s;
+}
+
+.ui-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.ui-primary-button__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in oklch, white 30%, transparent);
+  border-top-color: white;
+}

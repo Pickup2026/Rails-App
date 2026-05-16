@@ -1,0 +1,24 @@
+/* ──────────────────────────────────────────────────────────
+   Ui::DividerComponent
+   ────────────────────────────────────────────────────────── */
+
+.ui-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.ui-divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.ui-divider__label {
+  font-size: 11px;
+  color: var(--muted-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}

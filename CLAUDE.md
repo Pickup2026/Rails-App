@@ -31,6 +31,7 @@ Decisiones no-negociables — Claude Code NO debe sugerir estas alternativas:
 - **No `apartment` gem** — `acts_as_tenant` es la única estrategia multi-tenancy.
 - **No `.env` commiteados** — Doppler para env vars no-secretas, Rails credentials para secretos.
 - **No ViewComponent para markup sin lógica** — usar partial. ViewComponent cuando hay lógica de presentación.
+- **No pre-renderizar modales por fila** — usar Turbo Frame modal pattern: un `turbo_frame_tag :modal` en el layout, links con `data-turbo-frame="modal"`, Stimulus abre `<dialog>` en `connect()`, Turbo Stream limpia modal y dispara `turbo_stream.refresh request_id: nil` en success para que `index` recargue el listado.
 
 ## Commands
 
@@ -102,6 +103,21 @@ Uses Meta official API. Webhook not yet implemented. When building, add under `a
 ### Search
 
 Ransack search key is `:query` (not default `:q`) — configured in `config/initializers/ransack.rb`.
+
+### Pagination
+
+Pagy global defaults live in `config/initializers/pagy.rb`: default `limit` is 25 and client `max_limit` is 50. Datatable row selectors should offer `[5, 10, 25, 50]`. Do not add per-controller whitelist helpers like `rows_limit`; let Pagy resolve `params[:limit]` and clamp it with `max_limit`.
+
+### Admin Modal Success Responses
+
+Admin create/update flows opened from modal frames should not render or prepare index collections inside mutation actions. On success, Turbo Stream templates should clear the modal frame and refresh the current page so `index` owns the listing load:
+
+```erb
+<%= turbo_stream.update "modal", "" %>
+<%= turbo_stream.refresh request_id: nil %>
+```
+
+Use `request_id: nil` because Turbo ignores refresh actions tagged with the current request id. Keep listing loads owned by `index`; avoid calling listing helpers from `create`/`update` just to render tables.
 
 ### Annotations
 

@@ -1,0 +1,18 @@
+<tr class="admin-users__row">
+  <td><%= user.first_name %> <%= user.last_name %></td>
+  <td><%= user.email %></td>
+  <td><%= l(user.created_at, format: :short) %></td>
+  <td class="admin-users__actions">
+    <%= link_to "Editar", edit_admin_user_path(user), class: "admin-users__btn admin-users__btn--secondary" %>
+
+    <% if user.id == current_user.id %>
+      <span class="admin-users__btn admin-users__btn--disabled" aria-disabled="true">Revocar acceso</span>
+    <% else %>
+      <%= button_to "Revocar acceso",
+                    admin_user_path(user),
+                    method: :delete,
+                    form: { data: { turbo_confirm: "¿Estás seguro de revocar el acceso a este usuario?" } },
+                    class: "admin-users__btn admin-users__btn--danger" %>
+    <% end %>
+  </td>
+</tr>

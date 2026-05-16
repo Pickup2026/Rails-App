@@ -1,0 +1,519 @@
+/* ──────────────────────────────────────────────────────────
+   Ui::DatatableComponent
+   ────────────────────────────────────────────────────────── */
+
+.ui-datatable {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 8px 24px rgba(15, 23, 42, .04);
+}
+
+.ui-datatable__header {
+  min-height: 64px;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-datatable__heading {
+  min-width: 0;
+}
+
+.ui-datatable__title {
+  margin: 0 0 3px;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.ui-datatable__count {
+  display: block;
+  color: var(--muted-fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.ui-datatable__toolbar {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ui-datatable__search {
+  position: relative;
+  width: min(280px, 34vw);
+}
+
+.ui-datatable__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--muted-fg);
+  pointer-events: none;
+}
+
+.ui-datatable__search-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 12px 0 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+.ui-datatable__search-input::placeholder {
+  color: var(--muted-fg);
+}
+
+.ui-datatable__search-input:focus-visible,
+.ui-datatable__filter-select:focus-visible,
+.ui-datatable__rows-select:focus-visible,
+.ui-datatable__action-menu-btn:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 16%, transparent);
+}
+
+.ui-datatable__filter-select,
+.ui-datatable__filter-btn,
+.ui-datatable__rows-select {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+}
+
+.ui-datatable__filter-select,
+.ui-datatable__rows-select {
+  cursor: pointer;
+}
+
+.ui-datatable__filter-select {
+  min-width: 80px;
+  padding: 0 9px;
+}
+
+.ui-datatable__filter-btn {
+  padding: 0 12px;
+  cursor: not-allowed;
+  opacity: .72;
+}
+
+.ui-datatable__submit {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ui-datatable__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity .15s, background .15s, color .15s;
+}
+
+.ui-datatable__btn--primary {
+  background: var(--fg);
+  color: var(--card);
+}
+
+.ui-datatable__btn--primary:hover {
+  opacity: .9;
+}
+
+.ui-datatable__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ui-datatable__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+.ui-datatable__table thead tr {
+  background: var(--bg-2);
+}
+
+.ui-datatable__table th {
+  height: 34px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-fg);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ui-datatable__table td {
+  height: 54px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  font-size: 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ui-datatable__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ui-datatable__table tbody tr {
+  transition: background .15s;
+}
+
+.ui-datatable__table tbody tr:hover,
+.ui-datatable__row--selected {
+  background: color-mix(in oklch, var(--accent) 5%, transparent);
+}
+
+.ui-datatable__checkbox-col {
+  width: 46px;
+  padding-left: 22px !important;
+  padding-right: 8px !important;
+}
+
+.ui-datatable__checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: 4px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.ui-datatable__id-badge {
+  color: var(--muted-fg);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+
+.ui-datatable__avatar-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.ui-datatable__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+.ui-datatable__avatar-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-datatable__avatar-name {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.ui-datatable__avatar-subtitle {
+  color: var(--muted-fg);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.ui-datatable__role-badge,
+.ui-datatable__status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ui-datatable__role-badge {
+  background: color-mix(in oklch, var(--muted-fg) 12%, transparent);
+  color: var(--muted-fg);
+}
+
+.ui-datatable__role-badge--owner {
+  background: color-mix(in oklch, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.ui-datatable__role-badge--admin,
+.ui-datatable__role-badge--member,
+.ui-datatable__role-badge--customer {
+  background: color-mix(in oklch, var(--muted-fg) 13%, transparent);
+  color: color-mix(in oklch, var(--fg) 70%, var(--muted-fg));
+}
+
+.ui-datatable__status-badge--active {
+  background: color-mix(in oklch, var(--success) 13%, transparent);
+  color: var(--success);
+}
+
+.ui-datatable__status-badge--invited {
+  background: color-mix(in oklch, var(--warning) 16%, transparent);
+  color: var(--warning);
+}
+
+.ui-datatable__status-badge--inactive {
+  background: color-mix(in oklch, var(--muted-fg) 13%, transparent);
+  color: var(--muted-fg);
+}
+
+.ui-datatable__status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.ui-datatable__actions-col {
+  width: 56px;
+  text-align: right !important;
+}
+
+.ui-datatable__actions {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.ui-datatable__actions[open] .ui-datatable__action-menu-btn {
+  background: var(--bg-2);
+}
+
+.ui-datatable__action-menu-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted-fg);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ui-datatable__action-menu-btn::-webkit-details-marker {
+  display: none;
+}
+
+.ui-datatable__action-menu-btn:hover {
+  background: var(--bg-2);
+  color: var(--fg);
+}
+
+.ui-datatable__action-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 150px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .08);
+}
+
+.ui-datatable__table tbody tr:nth-last-child(-n+2) .ui-datatable__action-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.ui-datatable__action-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.ui-datatable__action-btn:hover {
+  background: var(--bg-2);
+}
+
+.ui-datatable__action-btn--danger {
+  color: var(--danger);
+}
+
+.ui-datatable__action-btn--disabled {
+  color: var(--muted-fg);
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.ui-datatable__footer {
+  min-height: 50px;
+  padding: 0 22px;
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) auto minmax(110px, 1fr);
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ui-datatable__results,
+.ui-datatable__rows {
+  color: var(--muted-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ui-datatable__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-datatable__pagination nav,
+.ui-datatable__pagination .pagy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ui-datatable__pagination a,
+.ui-datatable__pagination span,
+.ui-datatable__pagination em {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.ui-datatable__pagination .current,
+.ui-datatable__pagination [aria-current="page"] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--card);
+}
+
+.ui-datatable__pagination .disabled,
+.ui-datatable__pagination [aria-disabled="true"] {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.ui-datatable__pagination a:hover {
+  background: var(--bg-2);
+}
+
+.ui-datatable__rows {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ui-datatable__rows-select {
+  width: 48px;
+  height: 32px;
+  padding: 0 7px;
+}
+
+@media (max-width: 760px) {
+  .ui-datatable__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ui-datatable__toolbar {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .ui-datatable__search {
+    width: 100%;
+  }
+
+  .ui-datatable__footer {
+    padding: 12px 16px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .ui-datatable__results,
+  .ui-datatable__rows {
+    justify-self: center;
+  }
+}

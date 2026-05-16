@@ -1,0 +1,138 @@
+/* Admin Users Form */
+
+.admin-users__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-users__field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+
+.admin-users__field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.admin-users__field input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 16%, transparent);
+}
+
+.admin-users__errors {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in oklch, var(--danger) 20%, transparent);
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.admin-users__errors ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.admin-users__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.admin-users__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.admin-users__btn--primary {
+  background: var(--accent);
+  color: white;
+}
+
+.admin-users__btn--secondary {
+  background: transparent;
+  color: var(--muted-fg);
+  border: 1px solid var(--border);
+}
+
+.admin-users__btn--secondary:hover {
+  color: var(--fg);
+  background: var(--bg-2);
+}
+
+/* Modal form overrides */
+.admin-users__form--modal {
+  margin: 0;
+  gap: 0;
+}
+
+.admin-users__form--modal .admin-users__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 20px 24px 0;
+}
+
+.admin-users__form--modal .admin-users__field--full {
+  grid-column: 1 / -1;
+}
+
+.admin-users__form--modal .admin-users__field--half {
+  grid-column: span 1;
+}
+
+.admin-users__form--modal .admin-users__field input {
+  height: 38px;
+  padding: 0 12px;
+}
+
+.admin-users__form--modal .admin-users__field label {
+  font-weight: 600;
+}
+
+.admin-users__form--modal .admin-users__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+}
+
+@media (max-width: 520px) {
+  .admin-users__form--modal .admin-users__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-users__form--modal .admin-users__field--half,
+  .admin-users__form--modal .admin-users__field--full {
+    grid-column: 1 / -1;
+  }
+}
