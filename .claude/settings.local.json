@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh auth *)",
+      "Bash(git fetch *)",
+      "mcp__1mcp__Linear_1mcp_list_comments",
+      "mcp__1mcp__Linear_1mcp_get_issue"
+    ]
+  }
+}

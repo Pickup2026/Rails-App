@@ -1,0 +1,39 @@
+<div id="admin-tenants-table">
+  <%= search_form_for @q, url: admin_tenants_path do |f| %>
+    <%= render Ui::DatatableComponent.new(
+      collection: @tenants,
+      columns: [
+        Ui::DatatableComponent::Column.new(key: :id,     label: "Tenant ID", type: :id_badge),
+        Ui::DatatableComponent::Column.new(key: :name,    label: "Name",     type: :text),
+        Ui::DatatableComponent::Column.new(key: :slug,    label: "Slug",     type: :text),
+        Ui::DatatableComponent::Column.new(key: :tier,    label: "Tier",     type: :role_badge),
+        Ui::DatatableComponent::Column.new(key: :status,  label: "Status",   type: :status_badge),
+        Ui::DatatableComponent::Column.new(key: :self,    label: "Actions",  type: :actions,
+          options: {
+            edit_path:   ->(t) { edit_admin_tenant_path(t) },
+            edit_data:   ->(t) { { turbo_frame: "modal" } },
+            delete_path: ->(t) { admin_tenant_path(t) },
+            delete_disabled: ->(t) { t.inactive? },
+            delete_label: "Desactivar",
+            delete_confirm: "¿Estás seguro de desactivar este cliente?"
+          }
+        ),
+      ],
+      pagy:        @pagy,
+      search_form: f,
+      search_field: :name_or_slug_cont,
+      title:       "Todos los clientes",
+      count_label: "clientes",
+      filters: [
+        Ui::DatatableComponent::Filter.new(
+          attribute: :status_eq,
+          label: "Status",
+          options: Core::Tenant.statuses.map { |status, value| [status.to_s.humanize, value] }
+        )
+      ],
+      new_path:    new_admin_tenant_path,
+      new_label:   "Nuevo cliente",
+      new_data:    { turbo_frame: "modal" }
+    ) %>
+  <% end %>
+</div>

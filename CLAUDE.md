@@ -119,6 +119,22 @@ Admin create/update flows opened from modal frames should not render or prepare 
 
 Use `request_id: nil` because Turbo ignores refresh actions tagged with the current request id. Keep listing loads owned by `index`; avoid calling listing helpers from `create`/`update` just to render tables.
 
+### Admin Modal Form Styles
+
+All admin modal forms use shared CSS classes from `app/assets/stylesheets/components/admin/modal_form.css`. Never create resource-specific modal form CSS — use the shared classes instead:
+
+- `admin-modal-form` — on the `<form>` element
+- `admin-modal-form__fields` — grid container (2-column by default)
+- `admin-modal-form__field` — individual field wrapper
+- `admin-modal-form__field--full` — full-width field spanning both columns
+- `admin-modal-form__field--half` — half-width field (one column)
+- `admin-modal-form__field--check` — checkbox + label row
+- `admin-modal-form__errors` — error messages container
+- `admin-modal-form__actions` — footer with action buttons
+- `admin-modal-form__btn` / `--primary` / `--secondary` — action buttons
+
+The `_form.html.erb` partial no longer needs a `modal:` local — these classes are modal-specific by design. For non-modal pages, create a page-specific form class instead.
+
 ### Annotations
 
 `annotaterb` auto-annotates models, factories, specs. Annotations appear **before** class definition. Run `bin/rails annotaterb:models:update` after schema change.

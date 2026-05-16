@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_11_212405) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_16_220202) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,16 +58,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_11_212405) do
     t.text "description"
     t.string "identifier", null: false
     t.integer "industry"
+    t.boolean "kalendar_enabled", default: false, null: false
+    t.boolean "katalog_enabled", default: false, null: false
     t.string "name", null: false
     t.string "phone"
     t.string "slug", null: false
     t.integer "status", default: 0, null: false
+    t.integer "tier", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["identifier"], name: "index_core_tenants_on_identifier", unique: true
     t.index ["industry"], name: "index_core_tenants_on_industry"
     t.index ["name"], name: "index_core_tenants_on_name", unique: true
     t.index ["slug"], name: "index_core_tenants_on_slug", unique: true
     t.index ["status"], name: "index_core_tenants_on_status"
+    t.index ["tier"], name: "index_core_tenants_on_tier"
   end
 
   create_table "core_users", force: :cascade do |t|

@@ -27,3 +27,6 @@ application.register("user-menu", UserMenuController)
 
 import ModalController from "./shared/modal_controller"
 application.register("modal", ModalController)
+
+import SlugGeneratorController from "./slug_generator_controller"
+application.register("slug-generator", SlugGeneratorController)

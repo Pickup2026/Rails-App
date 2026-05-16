@@ -1,0 +1,53 @@
+<%= form_with model: tenant, url: (tenant.persisted? ? admin_tenant_path(tenant) : admin_tenants_path), class: "admin-modal-form" do |f| %>
+  <% if tenant.errors.any? %>
+    <div class="admin-modal-form__errors">
+      <ul>
+        <% tenant.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="admin-modal-form__fields">
+    <div class="admin-modal-form__field admin-modal-form__field--full">
+      <%= f.label :name, "Nombre" %>
+      <%= f.text_field :name, data: { slug_generator_target: "name", action: "input->slug-generator#generate" } %>
+    </div>
+
+    <div class="admin-modal-form__field admin-modal-form__field--full">
+      <%= f.label :slug, "Slug" %>
+      <%= f.text_field :slug, data: { slug_generator_target: "slug", action: "input->slug-generator#touch" } %>
+    </div>
+
+    <div class="admin-modal-form__field admin-modal-form__field--half">
+      <%= f.label :industry, "Industria" %>
+      <%= f.select :industry, Core::Tenant.industries.keys.map { |k| [k.to_s.humanize, k] }, include_blank: true %>
+    </div>
+
+    <div class="admin-modal-form__field admin-modal-form__field--half">
+      <%= f.label :tier, "Tier" %>
+      <%= f.select :tier, Core::Tenant.tiers.keys.map { |k| [k.to_s.humanize, k] } %>
+    </div>
+
+    <div class="admin-modal-form__field admin-modal-form__field--full">
+      <%= f.label :status, "Status" %>
+      <%= f.select :status, Core::Tenant.statuses.keys.map { |k| [k.to_s.humanize, k] } %>
+    </div>
+
+    <div class="admin-modal-form__field admin-modal-form__field--check">
+      <%= f.check_box :kalendar_enabled %>
+      <%= f.label :kalendar_enabled, "Kalendar" %>
+    </div>
+
+    <div class="admin-modal-form__field admin-modal-form__field--check">
+      <%= f.check_box :katalog_enabled %>
+      <%= f.label :katalog_enabled, "Katalog" %>
+    </div>
+  </div>
+
+  <div class="admin-modal-form__actions">
+    <%= f.submit tenant.new_record? ? "Crear cliente" : "Guardar cambios", class: "admin-modal-form__btn admin-modal-form__btn--primary" %>
+    <button type="button" class="admin-modal-form__btn admin-modal-form__btn--secondary" data-action="modal#close">Cancelar</button>
+  </div>
+<% end %>

@@ -99,14 +99,10 @@ spec/controllers/namespace/models_controller_spec.rb
 
 ### Guarding modal-only actions
 
-Controllers that serve `new`/`edit` only for Turbo Frame requests should use:
+`ensure_modal_frame_request` is defined in `ApplicationController` and redirects to the controller's `index` action when the request is not a Turbo Frame. Controllers only need to declare the callback:
 
 ```ruby
 before_action :ensure_modal_frame_request, only: %i[new edit]
-
-def ensure_modal_frame_request
-  redirect_to namespace_models_path unless turbo_frame_request?
-end
 ```
 
 Spec:

@@ -1,0 +1,9 @@
+<%= turbo_frame_tag :modal do %>
+  <%= render Ui::ModalComponent.new(
+    title: "Editar cliente",
+    description: nil,
+    icon: "building"
+  ) do %>
+    <%= render "form", tenant: @tenant %>
+  <% end %>
+<% end %>

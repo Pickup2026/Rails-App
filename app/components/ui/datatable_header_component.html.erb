@@ -1,0 +1,35 @@
+<div class="ui-datatable__header">
+  <div class="ui-datatable__heading">
+    <h2 class="ui-datatable__title"><%= title %></h2>
+    <span class="ui-datatable__count"><%= total_count %> <%= count_label %></span>
+  </div>
+
+  <% if searchable? %>
+    <div class="ui-datatable__toolbar">
+      <div class="ui-datatable__search">
+        <svg class="ui-datatable__search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <%= search_form.search_field search_field,
+                placeholder: "Search...",
+                data: { testid: "search-input" },
+                class: "ui-datatable__search-input" %>
+      </div>
+
+      <% filters.each do |filter| %>
+        <%= search_form.select filter.attribute,
+              filter.options,
+              { include_blank: filter.label },
+              class: "ui-datatable__filter-select",
+              data: { action: "change->datatable#submitForm" } %>
+      <% end %>
+
+      <button type="submit" data-testid="search-submit" class="ui-datatable__submit">Search</button>
+    </div>
+  <% end %>
+
+  <% if new_button? %>
+    <%= link_to new_label, new_path, data: { testid: "new-button" }.merge(new_data), class: "ui-datatable__btn ui-datatable__btn--primary" %>
+  <% end %>
+</div>

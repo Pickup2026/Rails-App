@@ -57,10 +57,6 @@ module Admin
       @user = Core::User.find(params[:id])
     end
 
-    def ensure_modal_frame_request
-      redirect_to admin_users_path unless turbo_frame_request?
-    end
-
     def permitted_params
       params.require(:core_user).permit(:first_name, :last_name, :email, :password)
     end

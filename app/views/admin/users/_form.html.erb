@@ -1,6 +1,6 @@
-<%= form_with model: user, url: (user.persisted? ? admin_user_path(user) : admin_users_path), class: "admin-users__form #{'admin-users__form--modal' if local_assigns[:modal]}" do |f| %>
+<%= form_with model: user, url: (user.persisted? ? admin_user_path(user) : admin_users_path), class: "admin-modal-form admin-users__form #{'admin-users__form--modal' if local_assigns[:modal]}" do |f| %>
   <% if user.errors.any? %>
-    <div class="admin-users__errors">
+    <div class="admin-modal-form__errors admin-users__errors">
       <ul>
         <% user.errors.full_messages.each do |msg| %>
           <li><%= msg %></li>
@@ -9,36 +9,36 @@
     </div>
   <% end %>
 
-  <div class="admin-users__fields">
-    <div class="admin-users__field admin-users__field--half">
+  <div class="admin-modal-form__fields admin-users__fields">
+    <div class="admin-modal-form__field admin-modal-form__field--half admin-users__field admin-users__field--half">
       <%= f.label :first_name, "Nombre" %>
       <%= f.text_field :first_name %>
     </div>
 
-    <div class="admin-users__field admin-users__field--half">
+    <div class="admin-modal-form__field admin-modal-form__field--half admin-users__field admin-users__field--half">
       <%= f.label :last_name, "Apellido" %>
       <%= f.text_field :last_name %>
     </div>
 
-    <div class="admin-users__field admin-users__field--full">
+    <div class="admin-modal-form__field admin-modal-form__field--full admin-users__field admin-users__field--full">
       <%= f.label :email, "Email" %>
       <%= f.email_field :email %>
     </div>
 
     <% if user.new_record? %>
-      <div class="admin-users__field admin-users__field--full">
+      <div class="admin-modal-form__field admin-modal-form__field--full admin-users__field admin-users__field--full">
         <%= f.label :password, "Contraseña" %>
         <%= f.password_field :password %>
       </div>
     <% end %>
   </div>
 
-  <div class="admin-users__actions">
-    <%= f.submit user.new_record? ? "Crear admin" : "Guardar cambios", class: "admin-users__btn admin-users__btn--primary" %>
+  <div class="admin-modal-form__actions admin-users__actions">
+    <%= f.submit user.new_record? ? "Crear admin" : "Guardar cambios", class: "admin-modal-form__btn admin-modal-form__btn--primary admin-users__btn admin-users__btn--primary" %>
     <% if local_assigns[:modal] %>
-      <button type="button" class="admin-users__btn admin-users__btn--secondary" data-action="modal#close">Cancelar</button>
+      <button type="button" class="admin-modal-form__btn admin-modal-form__btn--secondary admin-users__btn admin-users__btn--secondary" data-action="modal#close">Cancelar</button>
     <% else %>
-      <%= link_to "Cancelar", admin_users_path, class: "admin-users__btn admin-users__btn--secondary" %>
+      <%= link_to "Cancelar", admin_users_path, class: "admin-modal-form__btn admin-modal-form__btn--secondary admin-users__btn admin-users__btn--secondary" %>
     <% end %>
   </div>
 <% end %>

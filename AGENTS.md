@@ -34,6 +34,7 @@
 - RubyLLM conventions from `CLAUDE.md`: tools in `app/tools/`, agents in `app/agents/`, prompts in `app/prompts/`, schemas in `app/schemas/`; these directories may not exist yet.
 - WhatsApp webhooks are not implemented; add them under `app/controllers/webhooks/` when needed.
 - Admin modals use Turbo Frame pattern: layout provides `turbo_frame_tag :modal`, links use `data-turbo-frame="modal"`, Stimulus `modal_controller` opens `<dialog>` on `connect()`, Turbo Stream clears modal and calls `turbo_stream.refresh request_id: nil` on success so `index` reloads the listing. No per-row pre-rendered modals, no `params[:modal]` branching, no loading index collections or listing helpers from `create`/`update` just to render tables.
+- Admin modal forms use shared CSS classes from `modal_form.css`: `admin-modal-form`, `admin-modal-form__fields`, `admin-modal-form__field`, `admin-modal-form__field--full`, `admin-modal-form__field--half`, `admin-modal-form__field--check`, `admin-modal-form__errors`, `admin-modal-form__actions`, `admin-modal-form__btn`/`--primary`/`--secondary`. Never create resource-specific modal form CSS. The `modal:` local on form partials is deprecated in favor of these shared classes.
 
 ## Specs
 

@@ -4,7 +4,7 @@ module Admin
       NAV_ITEMS = [
         { key: "dashboard", label: "Dashboard", path: :admin_dashboard_index_path, kbd: "D" },
         { key: "users",     label: "Users",     path: :admin_users_path,             kbd: "U" },
-        { key: "customers", label: "Customers", path: nil,                          kbd: "C" },
+        { key: "customers", label: "Customers", path: :admin_tenants_path,           kbd: "C" },
         { key: "payments",  label: "Payments",  path: nil,                          kbd: "P" }
       ].freeze
 
@@ -25,6 +25,7 @@ module Admin
         case key
         when "dashboard" then helpers.controller_path == "admin/dashboard"
         when "users"     then helpers.controller_path == "admin/users"
+        when "customers" then helpers.controller_path == "admin/tenants"
         else false
         end
       end

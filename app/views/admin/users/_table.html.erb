@@ -6,7 +6,7 @@
         Ui::DatatableComponent::Column.new(key: :id,    label: "User ID", type: :id_badge),
         Ui::DatatableComponent::Column.new(key: :self,  label: "User",    type: :avatar_with_subtitle),
         Ui::DatatableComponent::Column.new(key: :scope, label: "Role",    type: :role_badge),
-        Ui::DatatableComponent::Column.new(key: :self,  label: "Actions", type: :actions,
+        Ui::DatatableComponent::Column.new(key: :self,  label: "Actions",  type: :actions,
           options: {
             edit_path:   ->(u) { edit_admin_user_path(u) },
             edit_data:   ->(u) { { turbo_frame: "modal" } },
@@ -19,12 +19,14 @@
       search_form: f,
       title:       "All users",
       count_label: "users",
-      role_filter: {
-        attribute: :scope_eq,
-        label: "Role",
-        options: Core::User.scopes.map { |scope, value| [scope.humanize, value] }
-      },
-      rows_options: [5, 10, 25, 50],
+      search_field: :first_name_or_last_name_or_email_cont,
+      filters: [
+        Ui::DatatableComponent::Filter.new(
+          attribute: :scope_eq,
+          label: "Role",
+          options: Core::User.scopes.map { |scope, value| [scope.humanize, value] }
+        )
+      ],
       new_path:    new_admin_user_path,
       new_label:   "Nuevo admin",
       new_data:    { turbo_frame: "modal" }

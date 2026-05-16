@@ -1,0 +1,44 @@
+<div class="admin-tenants__show">
+  <h1 class="admin-tenants__show-title"><%= @tenant.name %></h1>
+
+  <div class="admin-tenants__show-attrs">
+    <p><strong>Slug:</strong> <%= @tenant.slug %></p>
+    <p><strong>Identifier:</strong> <%= @tenant.identifier %></p>
+    <p><strong>Industry:</strong> <%= @tenant.industry&.humanize %></p>
+    <p><strong>Tier:</strong> <%= @tenant.tier&.humanize %></p>
+    <p><strong>Status:</strong> <%= @tenant.status&.humanize %></p>
+    <p><strong>Kalendar:</strong> <%= @tenant.kalendar_enabled ? "Enabled" : "Disabled" %></p>
+    <p><strong>Katalog:</strong> <%= @tenant.katalog_enabled ? "Enabled" : "Disabled" %></p>
+  </div>
+
+  <div class="admin-tenants__show-users">
+    <h2>Users</h2>
+    <% if @tenant.tenant_users.any? %>
+      <table class="admin-tenants__show-users-table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @tenant.tenant_users.includes(:user).each do |tu| %>
+            <tr>
+              <td><%= tu.user.email %></td>
+              <td><%= tu.role %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p>No users associated.</p>
+    <% end %>
+  </div>
+
+  <div class="admin-tenants__show-whatsapp">
+    <h2>WhatsApp</h2>
+    <p>WhatsApp: No conectado</p>
+  </div>
+
+  <%= link_to "Back to tenants", admin_tenants_path, class: "admin-tenants__show-back" %>
+</div>

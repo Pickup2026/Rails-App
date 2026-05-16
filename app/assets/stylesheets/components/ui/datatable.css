@@ -7,7 +7,7 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 8px 24px rgba(15, 23, 42, .04);
 }
 
@@ -92,7 +92,6 @@
 }
 
 .ui-datatable__filter-select,
-.ui-datatable__filter-btn,
 .ui-datatable__rows-select {
   height: 34px;
   border: 1px solid var(--border);
@@ -103,22 +102,12 @@
   font-weight: 600;
   font-family: inherit;
   outline: none;
-}
-
-.ui-datatable__filter-select,
-.ui-datatable__rows-select {
   cursor: pointer;
 }
 
 .ui-datatable__filter-select {
   min-width: 80px;
   padding: 0 9px;
-}
-
-.ui-datatable__filter-btn {
-  padding: 0 12px;
-  cursor: not-allowed;
-  opacity: .72;
 }
 
 .ui-datatable__submit {
@@ -157,8 +146,10 @@
 }
 
 .ui-datatable__table-wrap {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .ui-datatable__table {
@@ -384,6 +375,11 @@
   bottom: calc(100% + 6px);
 }
 
+.ui-datatable__table tbody tr:only-child .ui-datatable__action-menu {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
 .ui-datatable__action-btn {
   display: flex;
   align-items: center;
@@ -412,6 +408,8 @@
 }
 
 .ui-datatable__footer {
+  position: relative;
+  z-index: 1;
   min-height: 50px;
   padding: 0 22px;
   display: grid;
@@ -492,6 +490,10 @@
 }
 
 @media (max-width: 760px) {
+  .ui-datatable__table-wrap {
+    overflow-x: auto;
+  }
+
   .ui-datatable__header {
     align-items: stretch;
     flex-direction: column;

@@ -3,4 +3,10 @@ class ApplicationController < ActionController::Base
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
+
+  private
+
+  def ensure_modal_frame_request
+    redirect_to action: :index unless turbo_frame_request?
+  end
 end

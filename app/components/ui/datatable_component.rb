@@ -6,36 +6,43 @@ module Ui
       def initialize(key:, label:, type: :text, options: {}) = super
     end
 
-    def initialize(collection:, columns:, pagy: nil, search_form: nil,
-                   title: nil, count_label: "records", new_path: nil, new_label: "Nuevo",
-                   new_data: {}, edit_data: {},
-                   role_filter: nil, status_filter: nil, rows_options: [ 5, 10, 25, 50 ], rows_param: :limit)
-      @collection  = collection
-      @columns     = columns
-      @pagy        = pagy
-      @search_form = search_form
-      @title       = title
-      @count_label = count_label
-      @new_path    = new_path
-      @new_label   = new_label
-      @new_data    = new_data
-      @edit_data   = edit_data
-      @role_filter = role_filter
-      @status_filter = status_filter
-      @rows_options = rows_options
-      @rows_param = rows_param
+    Filter = Data.define(:attribute, :label, :options) do
+      def initialize(attribute:, label:, options:) = super
+    end
+
+    ROWS_OPTIONS = [ 5, 10, 25, 50 ].freeze
+
+    def initialize(collection:, columns:, pagy: nil,
+                   title: nil, count_label: "records",
+                   filters: [], search_form: nil, search_field: nil,
+                   new_path: nil, new_label: "Nuevo", new_data: {},
+                   rows_param: :limit,
+                   delete_label: "Revocar acceso", delete_confirm: "¿Estás seguro de revocar el acceso a este usuario?")
+      @collection     = collection
+      @columns        = columns
+      @pagy           = pagy
+      @title          = title
+      @count_label    = count_label
+      @filters        = filters
+      @search_form    = search_form
+      @search_field   = search_field
+      @new_path       = new_path
+      @new_label      = new_label
+      @new_data       = new_data
+      @rows_param     = rows_param
+      @delete_label   = delete_label
+      @delete_confirm = delete_confirm
     end
 
     private
 
-    attr_reader :collection, :columns, :pagy, :search_form, :title, :count_label, :new_path, :new_label,
-                :new_data, :edit_data, :role_filter, :status_filter, :rows_options, :rows_param
+    attr_reader :collection, :columns, :pagy, :title, :count_label, :filters,
+                :search_form, :search_field, :new_path, :new_label, :new_data,
+                :rows_param, :delete_label, :delete_confirm
 
-    def paginated?   = pagy.present?
-    def searchable?  = search_form.present?
-    def new_button?  = new_path.present?
-    def role_filter? = role_filter.present?
-    def status_filter? = status_filter.present?
+    def paginated?  = pagy.present?
+    def searchable? = search_form.present?
+    def new_button? = new_path.present?
 
     def render_cell(row, column)
       value = column.key == :self ? row : row.public_send(column.key)
@@ -89,12 +96,14 @@ module Ui
       end
 
       if opts[:delete_path]
+        label = opts[:delete_label] || delete_label
+        confirm = opts[:delete_confirm] || delete_confirm
         if opts[:delete_disabled]&.call(row)
-          actions << helpers.content_tag(:span, "Revocar acceso", class: "ui-datatable__action-btn ui-datatable__action-btn--disabled", "aria-disabled": true)
+          actions << helpers.content_tag(:span, label, class: "ui-datatable__action-btn ui-datatable__action-btn--disabled", "aria-disabled": true)
         else
-          actions << helpers.link_to("Revocar acceso",
+          actions << helpers.link_to(label,
                                      opts[:delete_path].call(row),
-                                     data: { turbo_method: :delete, turbo_confirm: "¿Estás seguro de revocar el acceso a este usuario?" },
+                                     data: { turbo_method: :delete, turbo_confirm: confirm },
                                      class: "ui-datatable__action-btn ui-datatable__action-btn--danger")
         end
       end
@@ -126,7 +135,7 @@ module Ui
     def rows_value
       return pagy.limit if pagy.respond_to?(:limit)
 
-      rows_options.first
+      ROWS_OPTIONS.first
     end
 
     def avatar_color_for(name)
