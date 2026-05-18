@@ -32,6 +32,7 @@ class Core::Tenant < ApplicationRecord
 
   has_many :tenant_users, class_name: "Core::TenantUser", dependent: :destroy
   has_many :users, through: :tenant_users, source: :user
+  has_one :whatsapp_channel, class_name: "Tenant::WhatsappChannel", dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
   validates :slug, presence: true, uniqueness: true

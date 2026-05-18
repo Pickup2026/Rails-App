@@ -39,6 +39,7 @@ RSpec.describe Core::Tenant, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:tenant_users).class_name("Core::TenantUser").dependent(:destroy) }
     it { is_expected.to have_many(:users).through(:tenant_users) }
+    it { is_expected.to have_one(:whatsapp_channel).class_name("Tenant::WhatsappChannel").dependent(:destroy) }
   end
 
   describe "enums" do
