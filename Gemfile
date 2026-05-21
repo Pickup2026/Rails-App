@@ -2,7 +2,7 @@ source "https://rubygems.org"
 
 gem "aasm", "5.5.2"
 gem "acts_as_tenant", "1.0.1"
-gem "aws-sdk-s3", "1.220"
+gem "aws-sdk-s3", "1.222.0"
 gem "good_job", "~> 4.9"
 gem "pagy", "43.5.3"
 gem "pretender", "1.0.0"
