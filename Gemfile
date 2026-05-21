@@ -10,6 +10,7 @@ gem "ransack", "4.4.1"
 gem "resend", "1.3.0"
 gem "rails_icons", "1.8.0"
 gem "sorcery", "0.18.0"
+gem "httparty", "~> 0.22"
 gem "strong_migrations", "2.7.0"
 gem "view_component", "4.10.0"
 
@@ -77,4 +78,5 @@ group :test do
   gem "cuprite", "0.17"
   gem "shoulda-matchers", "7.0.1"
   gem "undercover", "0.8.5"
+  gem "webmock", "3.25.0"
 end

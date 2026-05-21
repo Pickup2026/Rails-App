@@ -30,9 +30,10 @@ class Core::Tenant < ApplicationRecord
   enum :status,   { active: 0, inactive: 1 }
   enum :tier,     { starter: 0, pro: 1, enterprise: 2 }, default: :starter
 
+  has_many :whatsapp_channels, class_name: "Tenant::WhatsappChannel", dependent: :destroy
+
   has_many :tenant_users, class_name: "Core::TenantUser", dependent: :destroy
   has_many :users, through: :tenant_users, source: :user
-  has_one :whatsapp_channel, class_name: "Tenant::WhatsappChannel", dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
   validates :slug, presence: true, uniqueness: true
@@ -44,5 +45,13 @@ class Core::Tenant < ApplicationRecord
 
   def self.ransackable_associations(_auth_object = nil)
     %w[]
+  end
+
+  def owner_email
+    tenant_users.find_by(role: :owner)&.user&.email
+  end
+
+  def monthly_price
+    { "starter" => 25, "pro" => 60, "enterprise" => 150 }[tier]
   end
 end

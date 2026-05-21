@@ -1,0 +1,58 @@
+<section class="admin-tenant-show__section" data-testid="tenant-modules-section">
+  <div class="admin-tenant-show__section-header">
+    <%= icon "grid-3x3", width: "16", height: "16", stroke_width: "2", aria: { hidden: "true" }, class: "admin-tenant-show__section-icon" %>
+    <h2 class="admin-tenant-show__section-title">Módulos</h2>
+  </div>
+
+  <div class="admin-tenant-show__modules-grid">
+    <div class="admin-tenant-show__module-card" data-testid="module-kalendar">
+      <div class="admin-tenant-show__module-card-main">
+        <div class="admin-tenant-show__module-card-icon">
+          <%= icon "calendar-days", width: "20", height: "20", stroke_width: "2", aria: { hidden: "true" } %>
+        </div>
+        <div class="admin-tenant-show__module-card-info">
+          <div class="admin-tenant-show__module-card-header">
+            <span class="admin-tenant-show__module-card-name">Kalendar</span>
+            <% if tenant.kalendar_enabled? %>
+              <span class="admin-tenant-show__module-badge admin-tenant-show__module-badge--active" data-testid="module-badge">Activo</span>
+            <% else %>
+              <span class="admin-tenant-show__module-badge admin-tenant-show__module-badge--inactive" data-testid="module-badge">Inactivo</span>
+            <% end %>
+          </div>
+          <p class="admin-tenant-show__module-card-desc">Gestión de citas y calendario para tu negocio.</p>
+        </div>
+      </div>
+      <%= form_with model: tenant, url: admin_tenant_path(tenant), method: :patch, data: { controller: "auto-submit", auto_submit_target: "form" }, class: "admin-tenant-show__module-toggle" do |f| %>
+        <label class="admin-tenant-show__toggle-label">
+          <%= f.check_box :kalendar_enabled, checked: tenant.kalendar_enabled?, data: { action: "change->auto-submit#submit" }, class: "admin-tenant-show__toggle-checkbox" %>
+          <span class="admin-tenant-show__toggle-switch"></span>
+        </label>
+      <% end %>
+    </div>
+
+    <div class="admin-tenant-show__module-card" data-testid="module-katalog">
+      <div class="admin-tenant-show__module-card-main">
+        <div class="admin-tenant-show__module-card-icon">
+          <%= icon "shopping-bag", width: "20", height: "20", stroke_width: "2", aria: { hidden: "true" } %>
+        </div>
+        <div class="admin-tenant-show__module-card-info">
+          <div class="admin-tenant-show__module-card-header">
+            <span class="admin-tenant-show__module-card-name">Katalog</span>
+            <% if tenant.katalog_enabled? %>
+              <span class="admin-tenant-show__module-badge admin-tenant-show__module-badge--active" data-testid="module-badge">Activo</span>
+            <% else %>
+              <span class="admin-tenant-show__module-badge admin-tenant-show__module-badge--inactive" data-testid="module-badge">Inactivo</span>
+            <% end %>
+          </div>
+          <p class="admin-tenant-show__module-card-desc">Catálogo de productos y servicios integrado.</p>
+        </div>
+      </div>
+      <%= form_with model: tenant, url: admin_tenant_path(tenant), method: :patch, data: { controller: "auto-submit", auto_submit_target: "form" }, class: "admin-tenant-show__module-toggle" do |f| %>
+        <label class="admin-tenant-show__toggle-label">
+          <%= f.check_box :katalog_enabled, checked: tenant.katalog_enabled?, data: { action: "change->auto-submit#submit" }, class: "admin-tenant-show__toggle-checkbox" %>
+          <span class="admin-tenant-show__toggle-switch"></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+</section>

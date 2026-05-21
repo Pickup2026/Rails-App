@@ -4,17 +4,20 @@
 
 import { application } from "./application"
 
+import AutoSubmitController from "./shared/auto_submit_controller"
+application.register("auto-submit", AutoSubmitController)
+
 import DatatableController from "./shared/datatable_controller"
 application.register("datatable", DatatableController)
 
 import FormSubmitController from "./shared/form_submit_controller"
 application.register("form-submit", FormSubmitController)
 
-import ToastController from "./shared/toast_controller"
-application.register("toast", ToastController)
-
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
+
+import ModalController from "./shared/modal_controller"
+application.register("modal", ModalController)
 
 import PasswordVisibilityController from "./shared/password_visibility_controller"
 application.register("password-visibility", PasswordVisibilityController)
@@ -22,11 +25,14 @@ application.register("password-visibility", PasswordVisibilityController)
 import ThemeController from "./shared/theme_controller"
 application.register("theme", ThemeController)
 
+import ToastController from "./shared/toast_controller"
+application.register("toast", ToastController)
+
 import UserMenuController from "./shared/user_menu_controller"
 application.register("user-menu", UserMenuController)
 
-import ModalController from "./shared/modal_controller"
-application.register("modal", ModalController)
+import WhatsappSignupController from "./integrations/whatsapp_signup_controller"
+application.register("whatsapp-signup", WhatsappSignupController)
 
 import SlugGeneratorController from "./slug_generator_controller"
 application.register("slug-generator", SlugGeneratorController)

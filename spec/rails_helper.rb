@@ -13,6 +13,7 @@ require 'support/acts_as_tenant'
 require 'support/cuprite'
 require 'support/icons_stub'
 require 'support/shoulda_matchers'
+require 'support/webmock'
 require 'view_component/test_helpers'
 # Add additional requires below this line. Rails is not loaded until this point!
 

@@ -33,7 +33,8 @@
       ],
       new_path:    new_admin_tenant_path,
       new_label:   "Nuevo cliente",
-      new_data:    { turbo_frame: "modal" }
+      new_data:    { turbo_frame: "modal" },
+      extra_actions: ->(t) { [{ label: "Ver canales", path: admin_tenant_path(t), data: {} }] }
     ) %>
   <% end %>
 </div>

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Admin::WhatsappChannels::Disconnect do
+RSpec.describe Integrations::Meta::Whatsapp::Disconnect do
   subject(:service) { described_class.new(channel) }
 
   let(:channel) { instance_double("Tenant::WhatsappChannel", id: 1) }

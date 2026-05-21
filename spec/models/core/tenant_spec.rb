@@ -39,7 +39,7 @@ RSpec.describe Core::Tenant, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:tenant_users).class_name("Core::TenantUser").dependent(:destroy) }
     it { is_expected.to have_many(:users).through(:tenant_users) }
-    it { is_expected.to have_one(:whatsapp_channel).class_name("Tenant::WhatsappChannel").dependent(:destroy) }
+    it { is_expected.to have_many(:whatsapp_channels).class_name("Tenant::WhatsappChannel").dependent(:destroy) }
   end
 
   describe "enums" do
@@ -63,6 +63,36 @@ RSpec.describe Core::Tenant, type: :model do
   describe "ransack" do
     it "permits name, slug, status, tier, industry for search" do
       expect(described_class.ransackable_attributes).to include("name", "slug", "status", "tier", "industry")
+    end
+  end
+
+  describe "#owner_email" do
+    let(:tenant) { build_stubbed(:core_tenant) }
+    let(:user)   { instance_double("Core::User", email: "owner@kodim.ec") }
+    let(:tu)     { instance_double("Core::TenantUser") }
+    let(:assoc)  { instance_double("ActiveRecord::Associations::CollectionProxy") }
+
+    before do
+      allow(tenant).to receive(:tenant_users).and_return(assoc)
+    end
+
+    it "returns owner email when owner exists" do
+      allow(assoc).to receive(:find_by).with(role: :owner).and_return(tu)
+      allow(tu).to receive(:user).and_return(user)
+      expect(tenant.owner_email).to eq("owner@kodim.ec")
+    end
+
+    it "returns nil when no owner" do
+      allow(assoc).to receive(:find_by).with(role: :owner).and_return(nil)
+      expect(tenant.owner_email).to be_nil
+    end
+  end
+
+  describe "#monthly_price" do
+    it "returns correct price for each tier" do
+      expect(build_stubbed(:core_tenant, tier: :starter).monthly_price).to eq(25)
+      expect(build_stubbed(:core_tenant, tier: :pro).monthly_price).to eq(60)
+      expect(build_stubbed(:core_tenant, tier: :enterprise).monthly_price).to eq(150)
     end
   end
 end

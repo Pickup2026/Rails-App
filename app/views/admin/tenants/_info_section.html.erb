@@ -1,0 +1,40 @@
+<section class="admin-tenant-show__section" data-testid="tenant-info-section">
+  <div class="admin-tenant-show__section-header">
+    <%= icon "building-2", width: "16", height: "16", stroke_width: "2", aria: { hidden: "true" }, class: "admin-tenant-show__section-icon" %>
+    <h2 class="admin-tenant-show__section-title">Info general</h2>
+  </div>
+
+  <div class="admin-tenant-show__info-grid">
+    <div class="admin-tenant-show__info-card">
+      <span class="admin-tenant-show__info-label">Nombre</span>
+      <span class="admin-tenant-show__info-value"><%= tenant.name %></span>
+    </div>
+
+    <div class="admin-tenant-show__info-card">
+      <span class="admin-tenant-show__info-label">Slug</span>
+      <span class="admin-tenant-show__info-value admin-tenant-show__info-value--mono">@<%= tenant.slug %></span>
+    </div>
+
+    <div class="admin-tenant-show__info-card">
+      <span class="admin-tenant-show__info-label">Owner</span>
+      <span class="admin-tenant-show__info-value"><%= tenant.owner_email || "—" %></span>
+    </div>
+
+    <div class="admin-tenant-show__info-card">
+      <span class="admin-tenant-show__info-label">Timezone</span>
+      <span class="admin-tenant-show__info-value">America/Guayaquil</span>
+    </div>
+
+    <div class="admin-tenant-show__info-card">
+      <span class="admin-tenant-show__info-label">Creado el</span>
+      <span class="admin-tenant-show__info-value"><%= l(tenant.created_at, format: :long) %></span>
+    </div>
+
+    <div class="admin-tenant-show__info-card">
+      <span class="admin-tenant-show__info-label">Plan</span>
+      <span class="admin-tenant-show__info-value admin-tenant-show__info-value--accent">
+        <%= tenant.tier.humanize %> · $<%= tenant.monthly_price %>/mes
+      </span>
+    </div>
+  </div>
+</section>

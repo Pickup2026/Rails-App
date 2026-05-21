@@ -1,44 +1,50 @@
-<div class="admin-tenants__show">
-  <h1 class="admin-tenants__show-title"><%= @tenant.name %></h1>
+<div class="admin-tenant-show">
+  <div class="admin-tenant-show__hero" data-testid="tenant-show-hero">
+    <div class="admin-tenant-show__hero-main">
+      <nav class="admin-tenant-show__breadcrumb" aria-label="Breadcrumb">
+        <%= link_to admin_tenants_path, class: "admin-tenant-show__breadcrumb-link" do %>
+          <%= icon "chevron-left", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" } %>
+          Clientes
+        <% end %>
+      </nav>
 
-  <div class="admin-tenants__show-attrs">
-    <p><strong>Slug:</strong> <%= @tenant.slug %></p>
-    <p><strong>Identifier:</strong> <%= @tenant.identifier %></p>
-    <p><strong>Industry:</strong> <%= @tenant.industry&.humanize %></p>
-    <p><strong>Tier:</strong> <%= @tenant.tier&.humanize %></p>
-    <p><strong>Status:</strong> <%= @tenant.status&.humanize %></p>
-    <p><strong>Kalendar:</strong> <%= @tenant.kalendar_enabled ? "Enabled" : "Disabled" %></p>
-    <p><strong>Katalog:</strong> <%= @tenant.katalog_enabled ? "Enabled" : "Disabled" %></p>
-  </div>
+      <div class="admin-tenant-show__hero-body">
+        <div class="admin-tenant-show__avatar">
+          <%= @tenant.name.split.map { |w| w[0] }.join.upcase[0..2] %>
+        </div>
 
-  <div class="admin-tenants__show-users">
-    <h2>Users</h2>
-    <% if @tenant.tenant_users.any? %>
-      <table class="admin-tenants__show-users-table">
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Role</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @tenant.tenant_users.includes(:user).each do |tu| %>
-            <tr>
-              <td><%= tu.user.email %></td>
-              <td><%= tu.role %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    <% else %>
-      <p>No users associated.</p>
+        <div class="admin-tenant-show__hero-meta">
+          <div class="admin-tenant-show__hero-top">
+            <h1 class="admin-tenant-show__title"><%= @tenant.name %></h1>
+            <span class="admin-tenant-show__slug">@<%= @tenant.slug %></span>
+          </div>
+
+          <div class="admin-tenant-show__hero-badges">
+            <span class="admin-tenant-show__plan-badge" data-testid="tenant-plan-badge">
+              <%= icon "credit-card", width: "12", height: "12", stroke_width: "2", aria: { hidden: "true" } %>
+              <%= @tenant.tier.humanize %>
+            </span>
+            <span class="admin-tenant-show__status-badge admin-tenant-show__status-badge--<%= @tenant.status %>" data-testid="tenant-status-badge">
+              <%= @tenant.status.humanize %>
+            </span>
+            <% if @tenant.owner_email.present? %>
+              <span class="admin-tenant-show__owner-badge">
+                <%= icon "user", width: "12", height: "12", stroke_width: "2", aria: { hidden: "true" } %>
+                <%= @tenant.owner_email %>
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%= link_to edit_admin_tenant_path(@tenant), data: { turbo_frame: "modal" }, class: "admin-tenant-show__edit-btn" do %>
+      <%= icon "pencil", width: "14", height: "14", stroke_width: "2", aria: { hidden: "true" } %>
+      Editar
     <% end %>
   </div>
 
-  <div class="admin-tenants__show-whatsapp">
-    <h2>WhatsApp</h2>
-    <p>WhatsApp: No conectado</p>
-  </div>
-
-  <%= link_to "Back to tenants", admin_tenants_path, class: "admin-tenants__show-back" %>
+  <%= render "admin/tenants/info_section", tenant: @tenant %>
+  <%= render "admin/tenants/channels_section", tenant: @tenant, channels: @channel %>
+  <%= render "admin/tenants/modules_section", tenant: @tenant %>
 </div>

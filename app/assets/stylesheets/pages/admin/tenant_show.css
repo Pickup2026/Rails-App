@@ -1,0 +1,729 @@
+/* ============================================================
+   Admin Tenant Show — Detail Page Design
+   ============================================================ */
+
+.admin-tenant-show {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ------------------------------------------------------------
+   Hero
+   ------------------------------------------------------------ */
+
+.admin-tenant-show__hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-tenant-show__hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+}
+
+.admin-tenant-show__hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Breadcrumb */
+
+.admin-tenant-show__breadcrumb {
+  display: flex;
+  align-items: center;
+}
+
+.admin-tenant-show__breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-fg);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.admin-tenant-show__breadcrumb-link:hover {
+  color: var(--fg);
+}
+
+.admin-tenant-show__breadcrumb-link svg {
+  color: var(--muted-fg);
+}
+
+/* Hero body */
+
+.admin-tenant-show__hero-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-tenant-show__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
+.admin-tenant-show__hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-tenant-show__hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-tenant-show__title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--fg);
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.admin-tenant-show__slug {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-fg);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  background: var(--bg-2);
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* Hero badges */
+
+.admin-tenant-show__hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-tenant-show__plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.admin-tenant-show__status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.admin-tenant-show__status-badge--active {
+  background: color-mix(in oklch, var(--success) 10%, transparent);
+  color: var(--success);
+}
+
+.admin-tenant-show__status-badge--inactive {
+  background: color-mix(in oklch, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.admin-tenant-show__status-badge--pending {
+  background: color-mix(in oklch, var(--warning) 10%, transparent);
+  color: var(--warning);
+}
+
+.admin-tenant-show__owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-fg);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+}
+
+/* Edit button */
+
+.admin-tenant-show__edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--fg);
+  color: var(--bg);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+}
+
+.admin-tenant-show__edit-btn:hover {
+  opacity: 0.88;
+}
+
+/* ------------------------------------------------------------
+   Section cards
+   ------------------------------------------------------------ */
+
+.admin-tenant-show__section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.admin-tenant-show__section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.admin-tenant-show__section-icon {
+  color: var(--accent);
+}
+
+.admin-tenant-show__section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------
+   Info grid
+   ------------------------------------------------------------ */
+
+.admin-tenant-show__info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.admin-tenant-show__info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.admin-tenant-show__info-card:hover {
+  background: var(--muted);
+  border-color: color-mix(in oklch, var(--accent) 20%, var(--border));
+}
+
+.admin-tenant-show__info-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.admin-tenant-show__info-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+  line-height: 1.4;
+}
+
+.admin-tenant-show__info-value--mono {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.admin-tenant-show__info-value--accent {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   WhatsApp channel card
+   ------------------------------------------------------------ */
+
+.admin-tenant-show__channel-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.admin-tenant-show__channel-error {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: color-mix(in oklch, var(--danger) 8%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--danger) 15%, transparent);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.admin-tenant-show__channel-error--visible {
+  display: flex;
+}
+
+.admin-tenant-show__channel-error svg {
+  flex-shrink: 0;
+}
+
+.admin-tenant-show__channel-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Channel brand */
+
+.admin-tenant-show__channel-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  min-width: 200px;
+}
+
+.admin-tenant-show__channel-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in oklch, var(--success) 15%, transparent);
+  color: var(--success);
+  display: grid;
+  place-items: center;
+}
+
+.admin-tenant-show__channel-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-tenant-show__channel-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.admin-tenant-show__channel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  width: fit-content;
+}
+
+.admin-tenant-show__channel-status--connected {
+  background: color-mix(in oklch, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+.admin-tenant-show__channel-status--disconnected {
+  background: color-mix(in oklch, var(--muted-fg) 12%, transparent);
+  color: var(--muted-fg);
+}
+
+/* Channel body */
+
+.admin-tenant-show__channel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--border);
+}
+
+.admin-tenant-show__channel-body--empty {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+
+.admin-tenant-show__channel-phone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+}
+
+.admin-tenant-show__channel-phone svg {
+  color: var(--success);
+}
+
+.admin-tenant-show__channel-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.admin-tenant-show__channel-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-tenant-show__channel-meta-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.admin-tenant-show__channel-meta-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg);
+  line-height: 1.4;
+}
+
+.admin-tenant-show__channel-meta-value--mono {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.admin-tenant-show__channel-desc {
+  font-size: 13px;
+  color: var(--muted-fg);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 420px;
+}
+
+/* Channel buttons */
+
+.admin-tenant-show__channel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.admin-tenant-show__channel-btn--connect {
+  background: var(--accent);
+  color: white;
+}
+
+.admin-tenant-show__channel-btn--connect:hover {
+  opacity: 0.9;
+}
+
+.admin-tenant-show__channel-btn--disconnect {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid color-mix(in oklch, var(--danger) 25%, transparent);
+}
+
+.admin-tenant-show__channel-btn--disconnect:hover {
+  background: color-mix(in oklch, var(--danger) 8%, transparent);
+}
+
+/* ------------------------------------------------------------
+   Modules grid
+   ------------------------------------------------------------ */
+
+.admin-tenant-show__modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.admin-tenant-show__module-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-2);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.admin-tenant-show__module-card:hover {
+  background: var(--muted);
+  border-color: color-mix(in oklch, var(--accent) 15%, var(--border));
+}
+
+.admin-tenant-show__module-card-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-tenant-show__module-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.admin-tenant-show__module-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-tenant-show__module-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-tenant-show__module-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.admin-tenant-show__module-card-desc {
+  font-size: 12px;
+  color: var(--muted-fg);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.admin-tenant-show__module-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.admin-tenant-show__module-badge--active {
+  background: color-mix(in oklch, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+.admin-tenant-show__module-badge--inactive {
+  background: color-mix(in oklch, var(--muted-fg) 12%, transparent);
+  color: var(--muted-fg);
+}
+
+/* Toggle */
+
+.admin-tenant-show__module-toggle {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.admin-tenant-show__toggle-label {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.admin-tenant-show__toggle-checkbox {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.admin-tenant-show__toggle-switch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--border);
+  border-radius: 24px;
+  transition: background 0.2s ease;
+}
+
+.admin-tenant-show__toggle-switch::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.admin-tenant-show__toggle-checkbox:checked + .admin-tenant-show__toggle-switch {
+  background: var(--accent);
+}
+
+.admin-tenant-show__toggle-checkbox:checked + .admin-tenant-show__toggle-switch::before {
+  transform: translateX(20px);
+}
+
+.admin-tenant-show__toggle-checkbox:focus-visible + .admin-tenant-show__toggle-switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .admin-tenant-show__hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .admin-tenant-show__edit-btn {
+    align-self: flex-start;
+  }
+
+  .admin-tenant-show__hero-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-tenant-show__info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-tenant-show__channel-main {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .admin-tenant-show__channel-body {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .admin-tenant-show__channel-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-tenant-show__modules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-tenant-show {
+    gap: 16px;
+  }
+
+  .admin-tenant-show__hero {
+    padding: 20px;
+  }
+
+  .admin-tenant-show__title {
+    font-size: 22px;
+  }
+
+  .admin-tenant-show__avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 16px;
+  }
+
+  .admin-tenant-show__section {
+    padding: 20px;
+  }
+
+  .admin-tenant-show__info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-tenant-show__channel-brand {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .admin-tenant-show__module-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .admin-tenant-show__module-toggle {
+    align-self: flex-end;
+  }
+}

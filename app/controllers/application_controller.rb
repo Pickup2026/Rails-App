@@ -9,4 +9,8 @@ class ApplicationController < ActionController::Base
   def ensure_modal_frame_request
     redirect_to action: :index unless turbo_frame_request?
   end
+
+  def record_not_found
+    head :not_found
+  end
 end

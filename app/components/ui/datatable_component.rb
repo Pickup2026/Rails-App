@@ -17,7 +17,8 @@ module Ui
                    filters: [], search_form: nil, search_field: nil,
                    new_path: nil, new_label: "Nuevo", new_data: {},
                    rows_param: :limit,
-                   delete_label: "Revocar acceso", delete_confirm: "¿Estás seguro de revocar el acceso a este usuario?")
+                   delete_label: "Revocar acceso", delete_confirm: "¿Estás seguro de revocar el acceso a este usuario?",
+                   extra_actions: nil)
       @collection     = collection
       @columns        = columns
       @pagy           = pagy
@@ -32,13 +33,14 @@ module Ui
       @rows_param     = rows_param
       @delete_label   = delete_label
       @delete_confirm = delete_confirm
+      @extra_actions  = extra_actions
     end
 
     private
 
     attr_reader :collection, :columns, :pagy, :title, :count_label, :filters,
                 :search_form, :search_field, :new_path, :new_label, :new_data,
-                :rows_param, :delete_label, :delete_confirm
+                :rows_param, :delete_label, :delete_confirm, :extra_actions
 
     def paginated?  = pagy.present?
     def searchable? = search_form.present?
@@ -89,6 +91,12 @@ module Ui
 
     def render_actions(row, opts)
       actions = []
+
+      if extra_actions
+        extra_actions.call(row).each do |action|
+          actions << helpers.link_to(action[:label], action[:path], class: "ui-datatable__action-btn ui-datatable__action-btn--secondary", data: action.fetch(:data, {}))
+        end
+      end
 
       if opts[:edit_path]
         data = opts[:edit_data]&.call(row) || {}
