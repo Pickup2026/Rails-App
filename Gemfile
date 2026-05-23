@@ -11,7 +11,7 @@ gem "resend", "1.3.0"
 gem "rails_icons", "1.8.0"
 gem "sorcery", "0.18.0"
 gem "httparty", "~> 0.22"
-gem "strong_migrations", "2.7.0"
+gem "strong_migrations", "2.8.0"
 gem "view_component", "4.10.0"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
