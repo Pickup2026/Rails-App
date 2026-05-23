@@ -34,7 +34,7 @@ jobs:
           bundler-cache: true
 
       - name: Cache Kamal gem
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ github.workspace }}/vendor/kamal
           key: kamal-${{ runner.os }}
