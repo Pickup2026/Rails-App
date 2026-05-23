@@ -476,7 +476,7 @@ GEM
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
-    webmock (3.25.0)
+    webmock (3.26.2)
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
@@ -538,7 +538,7 @@ DEPENDENCIES
   undercover (= 0.8.5)
   view_component (= 4.10.0)
   web-console
-  webmock (= 3.25.0)
+  webmock (= 3.26.2)
 
 BUNDLED WITH
   4.0.0
