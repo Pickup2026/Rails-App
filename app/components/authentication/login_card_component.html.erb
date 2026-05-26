@@ -1,15 +1,15 @@
-<div class="animate-kodim-fade-up">
+<div class="animate-pickup-fade-up">
   <div class="auth-login-card__brand">
-    <%= render Ui::KodimMarkComponent.new(size: 36, radius: 10) %>
+    <%= render Ui::PickupMarkComponent.new(size: 36, radius: 10) %>
     <div class="auth-login-card__brand-copy">
-      <span class="auth-login-card__brand-name">Kodim</span>
+      <span class="auth-login-card__brand-name">Pickup</span>
       <span class="auth-login-card__brand-kicker">Admin</span>
     </div>
   </div>
 
   <div class="auth-login-card__intro">
     <h1 class="auth-login-card__title">Bienvenido</h1>
-    <p class="auth-login-card__subtitle">Inicia sesión en tu cuenta de Kodim.</p>
+    <p class="auth-login-card__subtitle">Inicia sesión en tu cuenta de Pickup.</p>
   </div>
 
   <%= form_with url: authentication_session_path, scope: :session, method: :post, data: { controller: "form-submit", form_submit_loading_label_value: "Iniciando sesión…", action: "submit->form-submit#handleSubmit" }, class: "auth-login-card__form" do |f| %>
@@ -18,7 +18,7 @@
       <%= f.email_field :email,
             id: "session_email",
             autocomplete: "email",
-            placeholder: "you@kodim.tech",
+            placeholder: "you@pickup.app",
             autofocus: true,
             "aria-required": "true",
             class: "ui-form-field__control" %>
