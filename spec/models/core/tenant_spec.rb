@@ -68,7 +68,7 @@ RSpec.describe Core::Tenant, type: :model do
 
   describe "#owner_email" do
     let(:tenant) { build_stubbed(:core_tenant) }
-    let(:user)   { instance_double("Core::User", email: "owner@kodim.ec") }
+    let(:user)   { instance_double("Core::User", email: "owner@pickup.app") }
     let(:tu)     { instance_double("Core::TenantUser") }
     let(:assoc)  { instance_double("ActiveRecord::Associations::CollectionProxy") }
 
@@ -79,7 +79,7 @@ RSpec.describe Core::Tenant, type: :model do
     it "returns owner email when owner exists" do
       allow(assoc).to receive(:find_by).with(role: :owner).and_return(tu)
       allow(tu).to receive(:user).and_return(user)
-      expect(tenant.owner_email).to eq("owner@kodim.ec")
+      expect(tenant.owner_email).to eq("owner@pickup.app")
     end
 
     it "returns nil when no owner" do

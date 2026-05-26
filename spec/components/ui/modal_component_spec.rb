@@ -4,7 +4,7 @@ RSpec.describe Ui::ModalComponent, type: :component do
   let(:component) do
     described_class.new(
       title: "New user",
-      description: "Add a new user to Kodim",
+      description: "Add a new user to Pickup",
       icon: icon_name
     )
   end
@@ -46,7 +46,7 @@ RSpec.describe Ui::ModalComponent, type: :component do
   end
 
   it "renders the description" do
-    expect(page).to have_css(".ui-modal__description", text: "Add a new user to Kodim")
+    expect(page).to have_css(".ui-modal__description", text: "Add a new user to Pickup")
   end
 
   it "renders the close button" do

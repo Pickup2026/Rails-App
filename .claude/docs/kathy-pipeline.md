@@ -1,6 +1,6 @@
 # Kathy Pipeline
 
-> **PLACEHOLDER** — This file is completed at the end of Phase 3 (KODIM milestone Kathy MVP).
+> **PLACEHOLDER** — This file is completed at the end of Phase 3 (PICKUP milestone Kathy MVP).
 
 ## Future flow (draft)
 

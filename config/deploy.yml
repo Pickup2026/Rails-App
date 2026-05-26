@@ -6,7 +6,7 @@ servers:
     - 5.161.82.68
 proxy:
   ssl: true
-  host: app.kodim.tech
+  host: app.pickup.app
   app_port: 3000
 
 registry:

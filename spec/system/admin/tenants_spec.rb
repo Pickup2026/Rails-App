@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Tenants", type: :system do
-  let!(:admin) { create(:core_user, email: "admin@kodim.tech", password: "password123", scope: :admin) }
+  let!(:admin) { create(:core_user, email: "admin@pickup.app", password: "password123", scope: :admin) }
 
   before do
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
   end

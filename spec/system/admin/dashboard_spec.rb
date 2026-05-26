@@ -3,13 +3,13 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Dashboard", type: :system do
-  let!(:admin) { create(:core_user, :with_tenant, email: "admin@kodim.tech", password: "password123") }
+  let!(:admin) { create(:core_user, :with_tenant, email: "admin@pickup.app", password: "password123") }
 
   before { admin.admin! }
 
   scenario "admin logs in and lands on the dashboard" do
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
 
@@ -23,7 +23,7 @@ RSpec.describe "Admin::Dashboard", type: :system do
   scenario "non-admin user is redirected away from admin dashboard" do
     admin.customer!
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
 
@@ -33,7 +33,7 @@ RSpec.describe "Admin::Dashboard", type: :system do
 
   scenario "theme toggle switches data-theme on <html>", js: true do
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
 

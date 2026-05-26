@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   connect() {
-    const saved = localStorage.getItem("kodim-theme") || "light"
+    const saved = localStorage.getItem("pickup-theme") || localStorage.getItem("kodim-theme") || "light"
     this.setTheme(saved)
   }
 
@@ -14,6 +14,6 @@ export default class extends Controller {
 
   setTheme(theme) {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem("kodim-theme", theme)
+    localStorage.setItem("pickup-theme", theme)
   }
 }

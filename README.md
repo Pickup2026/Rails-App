@@ -14,7 +14,7 @@ cloudflare:
     endpoint: "https://<account-id>.r2.cloudflarestorage.com"
     access_key_id: "..."
     secret_access_key: "..."
-    bucket: "kodim-uploads"
+    bucket: "pickup-uploads"
 ```
 
 Edit credentials with `EDITOR="code --wait" bin/rails credentials:edit`.

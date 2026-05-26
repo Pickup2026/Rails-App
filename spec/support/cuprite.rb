@@ -8,7 +8,7 @@ Capybara.javascript_driver = :cuprite
 Capybara.default_driver     = :rack_test
 
 RSpec.configure do |config|
-  config.before(:each, type: :system) do
-    driven_by :cuprite
+  config.before(:each, type: :system) do |example|
+    driven_by(example.metadata[:js] ? :cuprite : :rack_test)
   end
 end

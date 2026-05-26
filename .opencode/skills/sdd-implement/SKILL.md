@@ -21,7 +21,7 @@ The plan is the implementation contract, but not a blind script. Read it, valida
 The user should provide a plan file path:
 
 ```text
-/sdd-implement .claude/plans/KODIM-123-feature.md
+/sdd-implement .claude/plans/PICKUP-123-feature.md
 ```
 
 Accept only local plan files under:

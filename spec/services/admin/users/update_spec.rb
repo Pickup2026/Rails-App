@@ -4,7 +4,7 @@ RSpec.describe Admin::Users::Update do
   subject(:service) { described_class.new(user, attrs) }
 
   let(:user)  { instance_double("Core::User", id: 1) }
-  let(:attrs) { { first_name: "Ada", last_name: "Lovelace", email: "ada@kodim.tech" } }
+  let(:attrs) { { first_name: "Ada", last_name: "Lovelace", email: "ada@pickup.app" } }
 
   describe "#call" do
     context "when update succeeds" do

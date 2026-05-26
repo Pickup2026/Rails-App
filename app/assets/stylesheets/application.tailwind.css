@@ -4,7 +4,7 @@
 @import "./components/admin/index.css";
 
 /* ============================================================
-   Kodim Design Tokens — OKLCH
+   Pickup Design Tokens — OKLCH
    ============================================================ */
 
 :root {
@@ -45,16 +45,16 @@
    Animations
    ============================================================ */
 
-@keyframes kodim-fade-up {
+@keyframes pickup-fade-up {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes kodim-spin {
+@keyframes pickup-spin {
   to { transform: rotate(360deg); }
 }
 
-@keyframes kodim-shake {
+@keyframes pickup-shake {
   0%, 100% { transform: translateX(0); }
   20%, 60%  { transform: translateX(-4px); }
   40%, 80%  { transform: translateX(4px); }
@@ -64,21 +64,21 @@
    Utilities
    ============================================================ */
 
-@utility kodim-grid-bg {
+@utility pickup-grid-bg {
   background-image:
     linear-gradient(to right, color-mix(in oklch, var(--fg) 4%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklch, var(--fg) 4%, transparent) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
-@utility animate-kodim-fade-up {
-  animation: kodim-fade-up 0.35s ease-out;
+@utility animate-pickup-fade-up {
+  animation: pickup-fade-up 0.35s ease-out;
 }
 
-@utility animate-kodim-shake {
-  animation: kodim-shake 0.4s;
+@utility animate-pickup-shake {
+  animation: pickup-shake 0.4s;
 }
 
-@utility animate-kodim-spin {
-  animation: kodim-spin 0.7s linear infinite;
+@utility animate-pickup-spin {
+  animation: pickup-spin 0.7s linear infinite;
 }
