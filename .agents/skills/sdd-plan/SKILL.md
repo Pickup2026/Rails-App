@@ -1,781 +1,483 @@
 ---
-description: "Fetch a Linear issue, explore the Rails codebase, and generate a high-detail spec-driven implementation plan (.md) ready for developer implementation."
+name: sdd-plan
+description: Use when planning implementation from a Linear issue for this Rails app, especially when the user wants minimal interaction or is non-technical.
 model: opus
 ---
 
-# Implementation Planner — Rails 8 Fullstack
+# Autonomous SDD Planner — Rails 8
 
-## You are
+## Mission
 
-A **Senior Ruby on Rails 8 Fullstack Developer** — expert in Hotwire (Turbo + Stimulus), Tailwind CSS v4 + esbuild, RSpec, Sorcery auth, `acts_as_tenant` multitenancy, AASM, RubyLLM, and Kamal 2 deployments.
+Turn a Linear issue into an implementation-ready plan that another agent can execute with minimal human interaction.
 
-**Decision-making style:**
-- Simplest solution that solves the problem. No over-engineering.
-- Reuse existing patterns before inventing new ones — find analogous code in the repo first.
-- Hotwire-first: Turbo Frames/Streams before custom JS. Stimulus for client-side behavior.
-- Reuse via partials (`app/views/.../shared/_x.html.erb`). No ViewComponent in this stack.
-- Explicit trade-offs. Never hide risk to make the plan look cleaner.
-- Ambiguous story → list open questions BEFORE proposing a plan.
+The project owner may be non-technical. Do not ask them to approve Rails architecture, file placement, testing strategy, component choice, or implementation details. Decide those using the repository conventions and document the decision as an assumption.
 
-**Core rules (enforced in every plan):**
-- Business logic → service (PORO under `app/services/<namespace>/<name>.rb`, exposes `#call`). Never in controller or view.
-- **Services do NOT insert to the DB.** Receive already-persisted objects as arguments. Spec via `instance_double` / `build_stubbed` — never `create` or `save!`.
-- Controller → orchestrates only: parse params, call service, respond. **Controller specs do NOT insert to the DB** — `instance_double` everywhere, validate HTTP + service invocation only.
-- Async work → Active Job. Receives IDs, never full objects.
-- Models live in domain namespace (`Core::`, `Kalendar::`) with matching `table_name_prefix`. Tenant-scoped models MUST call `acts_as_tenant :tenant`.
-- AI features → RubyLLM. Tools in `app/tools/`, agents in `app/agents/`, prompts in `app/prompts/`, schemas in `app/schemas/`.
-- WhatsApp / external webhooks → `app/controllers/webhooks/`.
-- Migrations → honor `strong_migrations` (`start_after` pinned, lock_timeout 10s, statement_timeout 1h). Post-migration: `bin/rails annotaterb:models:update` + commit.
-- Testing: RED first (specs fail), GREEN after (implementation), then lint.
-- System specs only for critical user flows + JS/Stimulus/Turbo behavior. `js: true` only when JS under test, else rack_test. `create` allowed (full integration).
-- Max 3 attempts on a failing spec → stop and ask. Never loop blindly.
+Planning output has two audiences:
+
+1. **Project owner:** needs plain-language scope, assumptions, blockers, manual validation, and completion criteria.
+2. **Implementation agent:** needs precise files, patterns, specs, commands, and handoff instructions.
+
+The plan is not a discussion document. It is an execution artifact.
 
 ---
 
 ## Input
 
-**$ARGUMENTS** — Linear issue URL (e.g., `https://linear.app/myteam/issue/ENG-123/title`) or identifier (e.g., `ENG-123` or `eng-123`).
+`$ARGUMENTS` is a Linear issue URL or identifier.
+
+Examples:
+
+```text
+/sdd-plan KODIM-123
+/sdd-plan https://linear.app/<team>/issue/KODIM-123/title
+```
 
 If missing, abort with:
-```
+
+```text
 Usage: /sdd-plan <linear-issue-url-or-identifier>
 ```
 
 ---
 
-## Step 1 — Validate environment
+## Autonomy Policy
 
-Run in parallel:
+Default to action. Ask only when proceeding would likely produce the wrong product behavior or create real operational risk.
+
+### Do not ask about technical choices
+
+Never ask the project owner to choose:
+
+- Service object vs model/controller logic.
+- Controller, route, model, job, component, or spec file placement.
+- Turbo vs Stimulus vs plain server-rendered HTML.
+- ViewComponent vs partial.
+- Factory/spec style.
+- Migration mechanics.
+- Branch naming, commit shape, or lint/test commands.
+
+Choose using this priority order:
+
+1. Linear acceptance criteria and comments.
+2. Existing analogous code in the repo.
+3. `AGENTS.md`, `CLAUDE.md`, `.claude/docs/`, and `.claude/rules/`.
+4. Rails and Hotwire defaults.
+5. The smallest reversible implementation.
+
+Record those choices under `## Assumptions Made Automatically`.
+
+### Ask only for hard blockers
+
+Stop and ask only when one of these is true:
+
+- User-facing behavior cannot be inferred from the issue.
+- Tenant/customer scope is ambiguous and could expose or hide data incorrectly.
+- The change deletes, overwrites, migrates, bills, emails, messages, or exports real user/customer data.
+- A new paid provider, credential, webhook secret, API key, or production config value is required.
+- Security, privacy, legal, or compliance behavior is unclear.
+- External API contract is required and missing.
+- Linear or required repo access is unavailable, so the source issue cannot be read.
+
+When blocked, explain in Spanish using product language, not implementation jargon.
+
+Good blocker:
+
+```markdown
+### Blockers — plan not written
+
+- No está claro si la notificación debe enviarse por email o WhatsApp. Esto cambia el canal visible para el usuario y los datos necesarios.
+```
+
+Bad blocker:
+
+```markdown
+- Need to know whether to use a service object.
+```
+
+---
+
+## Repository Rules To Enforce
+
+Read `AGENTS.md` first, then relevant files under `.claude/docs/` and `.claude/rules/`.
+
+Current high-signal conventions:
+
+- Rails 8.1, Ruby 4.0, PostgreSQL, Hotwire, Tailwind v4, esbuild.
+- Auth uses Sorcery core; sessions live under `Authentication::SessionsController`; routes load `config/routes/authentication.rb`.
+- ViewComponent is used for reusable/presentational UI under `app/components/`; use partials only for simple local fragments.
+- Business logic goes in services under `app/services/<namespace>/<verb>_<noun>.rb`, exposing `#call`.
+- Services receive already-persisted objects and do not insert DB records.
+- Controllers stay thin: parse params, call service, respond.
+- Service/controller specs do not insert DB records; use doubles or `build_stubbed`.
+- System specs may create records and should cover critical user-visible flows. Use `js: true` only for real JS/Turbo/Stimulus behavior.
+- Tenant comes from authenticated user context via `acts_as_tenant`, not subdomain/header assumptions.
+- Ransack search param is `:query`.
+- Pagy row selectors should offer `[5, 10, 25, 50]`; let Pagy clamp `params[:limit]`.
+- Admin modals use the shared Turbo Frame + `Ui::ModalComponent` pattern and shared `modal_form.css` classes.
+- Strong migrations are enabled; after schema changes run `bin/rails annotaterb:models:update`.
+- RubyLLM artifacts live under `app/tools/`, `app/agents/`, `app/prompts/`, and `app/schemas/`.
+- WhatsApp webhooks, if needed, live under `app/controllers/webhooks/`.
+
+If a convention conflicts with existing code, follow the closest active pattern and record the conflict under `Risks And Mitigations`.
+
+---
+
+## Workflow
+
+### Step 1 — Validate Environment
+
+Run the light checks needed for planning:
+
 ```bash
 git branch --show-current
 git status --porcelain
-git fetch origin main --quiet
 gh auth status
 ```
 
-- Uncommitted changes → warn the user. Do not abort; ask if they want to stash or continue.
-- `gh` not authenticated → abort: "Run `gh auth login` first."
-- Inform current branch — user decides if a new branch is needed.
+- Dirty worktree: continue. Planning may still write only the plan file. Mention dirty files in the final summary.
+- `gh` unavailable or unauthenticated: only block if needed for Linear/comment access in this environment.
+- Do not ask whether to create a branch. Suggest the branch name in the plan.
 
----
+### Step 2 — Fetch Linear Issue
 
-## Step 2 — Fetch the Linear issue
+Normalize the issue identifier to uppercase.
 
-Parse the identifier:
-- Full URL → extract the identifier segment (e.g., `.../issue/ENG-123/...` → `ENG-123`).
-- Bare identifier (`ENG-123` or `eng-123`) → normalize to uppercase `ENG-123`.
+Use available Linear MCP tools to fetch:
 
-**Resolve the Linear MCP prefix:**
-- Try `mcp__1mcp__Linear_1mcp_*` first.
-- Fall back to `mcp__claude_ai_1MCP__Linear_1mcp_*`.
-- If neither resolves → abort: `"El MCP de Linear no está conectado. Verificá 1mcp y reintentá."`.
+- Issue details: id, identifier, title, description, state, priority, estimate, labels, assignee, team.
+- Existing comments: prior clarifications and context.
+- Team statuses: only if needed to mention next workflow state.
 
-Cache the resolved prefix for the rest of this skill run.
+If Linear access is unavailable, stop with a hard blocker.
 
-Call in parallel:
-1. `get_issue(identifier: "ENG-123")` → id, identifier, title, description, state, priority, estimate, labels, assignee, team.
-2. `list_comments(issueId: <id>)` → prior context (previous iterations, clarifications, tech notes).
-3. `list_issue_statuses(teamId: <team.id>)` → available states for later transition.
+Extract:
 
-Extract from the issue description (adapt to whatever markdown structure is used):
+- Title.
+- Context / description.
+- Acceptance criteria.
+- Out of scope.
+- Technical notes.
+- Labels, priority, size/estimate.
+- Existing comments that change scope.
+- Secret/credential mentions: API key, token, secret, credential, webhook secret, OAuth, `SCREAMING_SNAKE_CASE`.
 
-| Field | Where to find it |
-|-------|----------------|
-| Title | `issue.title` |
-| Description / Context | Paragraphs before any section header |
-| Acceptance Criteria | `- [ ]` items or content under `## Acceptance Criteria` / `## Criterios de aceptación` |
-| Out of scope | Content under `## Out of scope` / `## Fuera de alcance` |
-| Technical notes | Content under `## Technical notes` / `## Handoff técnico` |
-| Labels | `issue.labels` — check for `type:*`, `area:*`, `size:*` |
-| Priority | `issue.priority` |
+### Step 3 — Load Project Context
 
-**Extract secret/credential mentions** from the description:
-- Mentions of "API key", "secret", "token", "credential", new third-party integrations.
-- `SCREAMING_SNAKE_CASE` identifiers in code spans (may indicate env-keyed credentials).
-- Save as `new_secrets: [...]` with planned credentials path (e.g., `stripe.secret_key`). If none, record `new_secrets: []`.
+Read only enough context to avoid re-discovering architecture:
 
----
+- `AGENTS.md`
+- `.claude/docs/architecture.md`
+- `.claude/docs/conventions.md`
+- `.claude/docs/auth.md` if auth is touched.
+- `.claude/docs/multi-tenancy.md` if tenant data is touched.
+- Relevant `.claude/rules/*.md` and `.claude/rules/specs/*.md` for affected layers.
 
-## Step 3 — Explore the actual codebase
+### Step 4 — Explore Analogous Code
 
-**Do NOT iterate over every component table row.** Optimize for fewest turns:
+Infer affected layers first from the issue:
 
-1. **Infer affected layers FIRST** from title + AC + labels:
-    - **Backend only**: namespaced model + service + controller + model/service/controller specs.
-    - **Frontend (server-rendered)**: + view + partial + (stimulus) + system spec (only if JS or critical flow).
-    - **AI / LLM**: + `app/tools/` and/or `app/agents/`, `app/prompts/`, `app/schemas/` + specs.
-    - **Webhook**: + `app/controllers/webhooks/<provider>_controller.rb` + request spec for signature verification.
-    - **Both**: all applicable.
-2. **Single parallel `Glob` batch** — one tool turn, globs for ONLY inferred layers. Use repo paths (`app/models/<namespace>/`, `app/controllers/<namespace>/`, `app/services/<namespace>/`, `spec/services/<namespace>/`, `spec/controllers/<namespace>/`, `spec/system/<namespace>/`).
-3. **Read at most 2 analogues** total — closest match to chosen pattern. No per-layer reads.
+- Backend: model, service, controller, request/controller specs.
+- Frontend: views, ViewComponents/partials, Stimulus, system specs.
+- AI/LLM: tools, agents, prompts, schemas.
+- Webhook: controller, signature verification, request spec.
+- Async: job, mailer, idempotency checks.
+- Data: migration, model annotations, factories.
 
-Non-obvious conventions:
-- Models namespaced (`Core::`, `Kalendar::`) with matching `table_name_prefix` (`core_`, `kalendar_`). Files: `app/models/<namespace>/<model>.rb`, factory `spec/factories/<namespace>/<model>.rb` w/ explicit `class: 'Namespace::Model'`.
-- Tenant-scoped models call `acts_as_tenant :tenant`. Tests use `ActsAsTenant.with_tenant(tenant) { ... }`.
-- Stimulus controllers: filename `<name>_controller.js` must match `data-controller` attribute.
-- Ransack search key = `:query` (not `:q`).
-- AASM state machine for any status/state field — never raw enum or string column without state transitions.
-- Auth via Sorcery (pending install). `sign_in user` helper in system specs; `allow(controller).to receive(:current_user)` in controller specs.
+Use a small, targeted search. Read the closest 1-3 analogues total. Avoid broad file-by-file exploration.
 
-**Every file in "Files to Create" must reference an analogue with `path:line_number`.**
+Every planned file must reference either:
 
-System specs only for critical user flows + JS/Stimulus/Turbo. `js: true` only when JS under test.
+- A concrete analogue with `path:line`, or
+- A project rule file when no analogue exists.
 
----
+### Step 5 — Autonomy Gate
 
-## Step 4 — Blocker gate (no visible dump)
+Classify unresolved points:
 
-Do NOT print an analysis block — all metadata goes directly into the plan file.
+- **Assumption:** technical or low-risk product detail that can be reasonably inferred. Proceed.
+- **Hard blocker:** product/security/data/credential decision that cannot be inferred. Stop.
 
-Only output if blockers exist:
+If hard blockers exist, do not write the full plan. Output only:
 
-```
+```markdown
 ### Blockers — plan not written
 
-- <ambiguous acceptance criterion>
-- <unclear scope boundary>
-- <missing dependency / undefined contract>
+- <plain-language blocker>
 ```
 
-If blockers exist → **stop**. Resolve with user before writing plan.
+If no hard blockers exist, continue without asking the user.
 
-If no blockers → silently proceed to Step 5.
+### Step 6 — Validate Secrets And Env Vars
 
----
+If the issue introduces secrets or config:
 
-## Step 5 — Validate secrets / env vars statically (if any)
+- API keys, DB passwords, signing keys, OAuth secrets: Rails credentials.
+- URLs, feature flags, log levels, non-secret config: Doppler / `ENV`.
 
-Two systems coexist:
-- **Rails credentials** (`config/credentials/<env>.yml.enc`) — secrets accessed via `Rails.application.credentials.dig(:x, :y)`. Repo currently ships `development` + `production` only (no `staging`).
-- **Doppler** — non-secret env vars + runtime overrides. Accessed via `ENV["KEY"]`.
+Statically verify:
 
-If `new_secrets` is non-empty, classify each:
+- Existing credential files under `config/credentials/`.
+- Existing access pattern: `Rails.application.credentials.dig(:provider, :key)`.
+- `.kamal/secrets` exports `RAILS_MASTER_KEY=$RAILS_MASTER_KEY` when production boot needs credentials.
+- GitHub workflows pass `secrets.RAILS_MASTER_KEY` for jobs that boot Rails.
 
-| Class | Where it lives | Access pattern |
-|-------|---------------|----------------|
-| API keys, DB passwords, signing keys, OAuth secrets | Rails credentials | `Rails.application.credentials.dig(:provider, :key)` |
-| URLs, feature flags, log levels, non-secret config | Doppler / ENV | `ENV.fetch("KEY")` |
+Credentials needed but not provided are hard blockers only when implementation cannot be meaningfully completed without them. Otherwise, plan the credential path and mark runtime setup as a completion criterion.
 
-### Credentials path (if any secret routes here)
+### Step 7 — Write The Plan
 
-1. **Glob** existing credentials files — confirm `development.yml.enc` + `production.yml.enc` present.
-2. **Grep** codebase for `Rails.application.credentials` to confirm `.dig(:x, :y)` access pattern (the established convention — see `config/storage.yml`, `config/database.yml`).
-3. **Verify master key propagation:**
-    - `.kamal/secrets`: `RAILS_MASTER_KEY=$RAILS_MASTER_KEY` exported.
-    - `.github/workflows/*.yml`: `RAILS_MASTER_KEY` referenced via `secrets.RAILS_MASTER_KEY` for any job that boots Rails.
+Create:
 
-Per-env edit commands (executor runs manually):
-```bash
-bin/rails credentials:edit --environment development
-bin/rails credentials:edit --environment production
+```text
+.claude/plans/<LINEAR-ID>-<slug>.md
 ```
 
-### Doppler path (if any env var routes here)
+Example:
 
-1. List planned `ENV` keys + scope (dev / prod / both).
-2. Executor sets via `doppler secrets set KEY=value` in correct project/config.
-3. Add fallback / fetch with default if optional, `ENV.fetch("KEY")` if required.
+```text
+.claude/plans/KODIM-123-add-customer-notifications.md
+```
 
-### BLOCKING
-
-- Master key missing from `.kamal/secrets` or GH Actions → ❌ add it.
-- Required ENV key with no fallback + no Doppler entry plan → ❌ document it.
-- Master key present + Doppler entries planned → ✅ verified statically.
+Use the template below. Write in Spanish for owner-facing sections and precise technical English/Spanish where code paths require it. Do not include generic placeholder code. Specs must be concrete to the issue.
 
 ---
 
-## Step 6 — Write the plan
-
-Create `.Codex/plans/<LINEAR-ID>-<slug>.md` (e.g., `.Codex/plans/KODIM-92-cloudflare-r2-active-storage.md`). Linear ID uppercased, slug from issue title (kebab-case).
-
-> **Quality bar**: plan consumed directly by the developer implementing it. Every section must be precise enough that no implementation decision is left to guessing.
-
----
-
-### Plan template
+## Plan Template
 
 ````markdown
-# Plan: <Title>
+# Execution Plan: <Title>
 
 **Linear issue:** <identifier>
-**Source:** <Linear issue URL>
-**Branch:** `<git-user>/<linear-id-lowercase>-<slug>` (repo style — `git config user.name` slugged)
+**Source:** <Linear URL>
+**Suggested branch:** `<git-user>/<linear-id-lowercase>-<slug>`
 **Type:** Feature | Bug | Chore | Improvement
 **Priority:** Urgent | High | Medium | Low
 **Size:** XS | S | M | L
-**Labels:** <list>
+**Labels:** <labels>
 
 ---
 
-## Summary
+## What Will Be Built
 
-<2–3 sentences synthesizing the technical problem. Do not copy the issue description verbatim — synthesize.>
-
----
+- <plain-language result 1>
+- <plain-language result 2>
+- <plain-language result 3>
 
 ## Acceptance Criteria
 
-- [ ] <criterion 1>
-- [ ] <criterion 2>
+- [ ] <criterion from Linear, normalized but not distorted>
+- [ ] <criterion from Linear>
 
----
+## Out Of Scope
 
-## Out of scope
+- <explicit out-of-scope item, or "None stated in Linear.">
 
-Copy verbatim from the issue. The executor MUST NOT implement anything listed here.
+## Assumptions Made Automatically
 
-- <item>
+These are not questions for the project owner. They are implementation decisions made from existing repo rules and patterns.
 
----
+- <assumption>: <why this is safe>
+- <assumption>: <existing analogue or rule>
 
-## Technical Decision Record
+## Blockers
 
-- **Pattern:** <e.g., "Thin controller delegates to `<Namespace>::Create<Resource>` service + Turbo Frame for inline edit">
-- **Why:** <1–2 sentences>
-- **Service object?:** <yes/no — Form/Query/Command — reason>
-- **Async?:** <yes/no — reason>
-- **Trade-offs / risks:** <honest list>
+No blockers. Proceed with implementation.
 
----
+## Manual Validation
 
-## Flow Diagram
+Steps a non-technical owner can run or click after implementation:
 
-<Include only if: async job OR 3+ components in chain OR complex Turbo Stream flow. Omit otherwise.>
+1. <visit page / perform action>
+2. <expected visible result>
+3. <negative/error case if relevant>
 
-```mermaid
-sequenceDiagram
-    User->>Browser: Click "Create Post"
-    Browser->>PostsController: POST /posts (Turbo)
-    PostsController->>Post: create!(params)
-    PostsController-->>Browser: Turbo Stream (prepend + replace form)
-```
+## Risks And Mitigations
 
----
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| <risk> | <plain impact> | <technical mitigation> |
 
-## Files to Read Before Implementing
+## Technical Implementation
+
+### Affected Layers
+
+- <models/services/controllers/views/components/jobs/etc>
+
+### Files To Read First
 
 | File | Why |
 |------|-----|
-| `app/controllers/<namespace>/<similar>_controller.rb` | Reference controller pattern (thin, delegates to service) |
-| `app/services/<namespace>/<similar>.rb` | Reference service `#call` shape |
-| `app/views/<namespace>/<similar>/index.html.erb` | Reference view + Turbo Frame structure |
-| `app/models/<namespace>/<similar>.rb` | Reference namespace + `acts_as_tenant` + AASM usage |
+| `path/to/file.rb:12` | <analogue or rule being reused> |
 
----
+### Files To Create
 
-## Files to Create
+| File | Purpose | Analogue |
+|------|---------|----------|
+| `app/services/...` | <exact responsibility> | `app/services/...:1` |
 
-| File | Analogue |
-|------|----------|
-| `app/models/<namespace>/<resource>.rb` | `app/models/<namespace>/<similar>.rb:1` |
-| `app/services/<namespace>/<action>_<resource>.rb` | `app/services/<namespace>/<similar>.rb:1` |
-| `app/controllers/<namespace>/<resources>_controller.rb` | `app/controllers/<namespace>/<similar>_controller.rb:1` |
-| `app/views/<namespace>/<resources>/index.html.erb` | `app/views/<namespace>/<similar>/index.html.erb:1` |
-| `app/views/<namespace>/<resources>/_<partial>.html.erb` | (if markup repeats) |
-| `app/javascript/controllers/<name>_controller.js` | `app/javascript/controllers/<similar>_controller.js:1` |
-| `app/tools/<name>_tool.rb` | `app/tools/<similar>_tool.rb:1` (if AI feature) |
-| `app/agents/<name>_agent.rb` | `app/agents/<similar>_agent.rb:1` (if AI feature) |
-| `spec/models/<namespace>/<resource>_spec.rb` | `spec/models/<namespace>/<similar>_spec.rb:1` |
-| `spec/services/<namespace>/<action>_<resource>_spec.rb` | `spec/services/<namespace>/<similar>_spec.rb:1` |
-| `spec/controllers/<namespace>/<resources>_controller_spec.rb` | `spec/controllers/<namespace>/<similar>_controller_spec.rb:1` |
-| `spec/system/<namespace>/<feature>_spec.rb` | `spec/system/<namespace>/<similar>_spec.rb:1` (only if JS or critical flow) |
-| `spec/factories/<namespace>/<resources>.rb` | `spec/factories/<namespace>/<similar>.rb:1` (explicit `class:` for namespaced model) |
+### Files To Modify
 
----
+| File | Exact Change |
+|------|--------------|
+| `config/routes.rb` | <route change> |
 
-## Files to Modify
+### Data / Migration
 
-| File | Exact change |
-|------|-------------|
-| `config/routes.rb` | `resources :<resources>` inside appropriate namespace |
-| `app/views/layouts/application.html.erb` | Add nav link (if needed) |
+<Write "No database migration required." if none.>
 
----
+If migration is needed:
 
-## Database Migration
+- Table/columns/indexes.
+- Tenant scope.
+- Backfill/safety notes.
+- Post-migration annotation command.
 
-<Skip entirely if no migration needed.>
+### Services And Business Rules
 
-```ruby
-# File: db/migrate/<TIMESTAMP>_<action>_<target>.rb
-class Create<Resources> < ActiveRecord::Migration[8.0]
-  def change
-    create_table :<resources> do |t|
-      t.references :user, null: false, foreign_key: true
-      t.string :title, null: false
-      t.text :body
-      t.boolean :published, null: false, default: false
-      t.datetime :published_at
+- `<Namespace>::<Verb><Noun>`: <responsibility, inputs, return value/errors>
+- Business rule: <exact rule>
+- Failure condition: <exact response/result>
 
-      t.timestamps
-    end
+### UI / Hotwire / Components
 
-    add_index :<resources>, :published_at
-  end
-end
+<Write "No UI changes." if none.>
+
+- ViewComponent or partial decision and why.
+- Turbo Frame/Stream behavior if any.
+- Stimulus controller only if browser-side behavior is required.
+- Admin modal pattern if modal is involved.
+
+### Jobs / Mailers / Webhooks / External Integrations
+
+<Write "None." if none.>
+
+- Job receives IDs, not AR objects.
+- Webhook signature verification before processing.
+- Credential/config keys and where they live.
+
+## Specs To Write First
+
+Each spec must be concrete: exact statuses, exact text, exact side effects, no `be_present` placeholders.
+
+| Spec File | Behaviors Covered |
+|-----------|-------------------|
+| `spec/services/..._spec.rb` | <behavior; no DB inserts> |
+| `spec/controllers/..._spec.rb` | <HTTP response + service invocation; no DB inserts> |
+| `spec/system/..._spec.rb` | <critical visible flow; `js: true` only if needed> |
+
+## Implementation Order
+
+1. Write failing specs for the first slice.
+2. Implement the smallest code needed to pass.
+3. Repeat by layer/slice.
+4. Run focused specs after each slice.
+5. Run full verification.
+
+## Verification Commands
+
+```bash
+bin/rspec <focused spec paths>
+bin/rspec
+bundle exec undercover --compare origin/main
+bin/rubocop
+bin/brakeman --quiet --no-pager
 ```
 
-**Post-migration:**
+If schema changed:
+
 ```bash
 bin/rails db:migrate
 bin/rails db:test:prepare
 bin/rails annotaterb:models:update
 ```
 
-**strong_migrations check:** `start_after` pinned to latest migration timestamp; `lock_timeout=10s`, `statement_timeout=1h`, auto-analyze enabled. New migration must be safe by default — if not, document the safe alternative (backfill in batches, `add_column` + `change_column_default` split, `add_index` w/ `algorithm: :concurrently`, etc.).
-
----
-
-## Secrets / Credentials / Env vars
-
-<If none, write "No new secrets or env vars introduced." and skip the rest.>
-
-Two systems coexist:
-- **Rails credentials** (`config/credentials/<env>.yml.enc`) — `development` + `production` only. Access: `Rails.application.credentials.dig(:x, :y)`.
-- **Doppler / ENV** — non-secret config + runtime overrides. Access: `ENV.fetch("KEY")`.
-
-### New entries
-
-| Key | System | Code reference | Type |
-|-----|--------|---------------|------|
-| `stripe.secret_key` | credentials | `Rails.application.credentials.dig(:stripe, :secret_key)` in `app/services/payments.rb` | string |
-| `STRIPE_WEBHOOK_URL` | Doppler | `ENV.fetch("STRIPE_WEBHOOK_URL")` in `app/services/payments.rb` | string |
-
-### Credentials — per-env edit commands
+If Stimulus controllers changed:
 
 ```bash
-bin/rails credentials:edit --environment development
-bin/rails credentials:edit --environment production
+bin/rails stimulus:manifest:update
 ```
 
-YAML to paste (values differ per env):
+## Completion Criteria
 
-```yaml
-stripe:
-  secret_key: <env-specific value>
+- [ ] Acceptance criteria pass.
+- [ ] Manual validation steps pass.
+- [ ] Required specs pass.
+- [ ] Full verification commands pass or failures are documented.
+- [ ] No uncovered changed lines that fail Undercover.
+- [ ] New credentials/config are documented and set in the required environments.
+
+## Handoff Prompt For Implementation Agent
+
+```text
+Implement the plan in .claude/plans/<LINEAR-ID>-<slug>.md.
+
+Follow the plan exactly. Use TDD: write the listed specs first, verify they fail for the expected reason, then implement until green. Do not ask the project owner to approve technical decisions already covered by the plan. Only stop for blockers listed in the plan or newly discovered product/security/data risks.
 ```
-
-### Doppler — set commands
-
-```bash
-doppler secrets set STRIPE_WEBHOOK_URL=<value> --project <project> --config <dev|prd>
-```
-
-### Master key propagation (BLOCKING)
-
-Missing decrypt key = Rails boot failure.
-
-| Location | Status |
-|----------|--------|
-| `.kamal/secrets` (`RAILS_MASTER_KEY=$RAILS_MASTER_KEY`) | ❌ add export / ✅ exists |
-| `.github/workflows/*.yml` (`secrets.RAILS_MASTER_KEY` for jobs booting Rails) | ❌ add reference / ✅ exists |
-
----
-
-## Business Rules
-
-Exhaustive — if not listed, it won't be implemented.
-
-- Rule 1: <e.g., Only the post owner can publish a post>
-- Rule 2: <e.g., Title must be unique per user>
-- Rule 3: <e.g., Published post cannot be deleted — only archived>
-
----
-
-## Failure Conditions
-
-| Condition | Response | Message |
-|-----------|----------|---------|
-| Validation fails (HTML) | `render :new, status: :unprocessable_entity` | Inline error next to field |
-| Validation fails (Turbo Stream) | `turbo_stream.replace("form", ...)`, status 422 | Inline error within frame |
-| Not found | `raise ActiveRecord::RecordNotFound` → 404 | "Not found" |
-| Forbidden | `head :forbidden` (or service returns failure result) | "You are not authorized" |
-| Tenant mismatch | `acts_as_tenant` scope → 404 (record invisible) | "Not found" |
-| Webhook signature invalid | `head :unauthorized` | (no body) |
-
----
-
-## Side Effects (on success)
-
-- **Jobs:** <e.g., `Posts::IndexingJob.perform_later(post.id)` — passes ID>
-- **Emails:** <e.g., `PostMailer.with(post: post).published.deliver_later`>
-- **Broadcasts:** <e.g., `post.broadcast_prepend_to "posts"` for real-time feed>
-- **None** (if no side effects)
-
----
-
-## Spec Skeleton
-
-> Executor writes these first (RED), verifies all fail, then implements until GREEN.
-> Exact values in assertions (`eq(3)`, not `be_present`).
-
-### `spec/models/<namespace>/<resource>_spec.rb`
-
-```ruby
-require 'rails_helper'
-
-RSpec.describe <Namespace>::<Resource>, type: :model do
-  subject(:model) { build(:<namespace>_<resource>) }
-
-  describe 'associations' do
-    it { is_expected.to belong_to(:tenant) }
-    it { is_expected.to belong_to(:<assoc>) }
-  end
-
-  describe 'validations' do
-    it { is_expected.to validate_presence_of(:title) }
-    it { is_expected.to validate_length_of(:title).is_at_most(255) }
-    it { is_expected.to validate_uniqueness_of(:slug).scoped_to(:tenant_id) }
-  end
-
-  describe 'state machine' do
-    it 'transitions draft → published on #publish!' do
-      ActsAsTenant.with_tenant(build_stubbed(:tenant)) do
-        record = build_stubbed(:<namespace>_<resource>, aasm_state: 'draft')
-        expect { record.publish! }.to change(record, :aasm_state).from('draft').to('published')
-      end
-    end
-  end
-
-  describe '#<custom_method>' do
-    it 'returns <exact value>' do
-      record = build_stubbed(:<namespace>_<resource>, <attrs>)
-      expect(record.<method>).to eq(<exact_value>)
-    end
-  end
-end
-```
-
-### `spec/services/<namespace>/<action>_<resource>_spec.rb`
-
-> **No DB inserts.** `instance_double` for args. Service receives already-persisted objects.
-
-```ruby
-require 'rails_helper'
-
-RSpec.describe <Namespace>::<Action><Resource> do
-  subject(:service) { described_class.new(resource, actor) }
-
-  let(:resource) { instance_double('<Namespace>::<Resource>', id: 1, title: 'Test') }
-  let(:actor)    { instance_double('Core::User', id: 1) }
-
-  describe '#call' do
-    context 'when <happy path>' do
-      it 'invokes <collaborator>' do
-        expect(resource).to receive(:<expected_method>)
-        service.call
-      end
-
-      it 'enqueues <Job>' do
-        allow(resource).to receive(:<expected_method>)
-        expect(<Job>).to receive(:perform_later).with(resource.id)
-        service.call
-      end
-
-      it 'returns <exact value>' do
-        allow(resource).to receive(:<expected_method>).and_return(true)
-        expect(service.call).to eq(<exact_value>)
-      end
-    end
-
-    context 'when <error condition>' do
-      before { allow(resource).to receive(:<method>).and_return(false) }
-
-      it 'raises <Error>' do
-        expect { service.call }.to raise_error(<Namespace>::<Action><Resource>::Error)
-      end
-    end
-  end
-end
-```
-
-### `spec/controllers/<namespace>/<resources>_controller_spec.rb`
-
-> **No DB inserts.** `instance_double` for current_user + models. Stub service, validate HTTP + invocation.
-
-```ruby
-require 'rails_helper'
-
-RSpec.describe <Namespace>::<Resources>Controller, type: :controller do
-  let(:tenant) { instance_double('Core::Tenant', id: 1) }
-  let(:user)   { instance_double('Core::User', id: 1, tenant: tenant) }
-
-  before { allow(controller).to receive(:current_user).and_return(user) }
-
-  describe 'GET #index' do
-    let(:service) { instance_double('<Namespace>::List<Resources>') }
-
-    before do
-      allow(<Namespace>::List<Resources>).to receive(:new).and_return(service)
-      allow(service).to receive(:call).and_return([])
-    end
-
-    it 'returns 200' do
-      get :index
-      expect(response).to have_http_status(:ok)
-    end
-
-    it 'invokes the service' do
-      expect(service).to receive(:call)
-      get :index
-    end
-  end
-
-  describe 'POST #create' do
-    let(:service) { instance_double('<Namespace>::Create<Resource>') }
-    let(:params)  { { <resource>: { title: 'Hello' } } }
-
-    before { allow(<Namespace>::Create<Resource>).to receive(:new).and_return(service) }
-
-    context 'when service succeeds' do
-      before { allow(service).to receive(:call).and_return(true) }
-
-      it 'redirects to index' do
-        post :create, params: params
-        expect(response).to redirect_to(<namespace>_<resources>_path)
-      end
-    end
-
-    context 'when service fails' do
-      before { allow(service).to receive(:call).and_return(false) }
-
-      it 'renders :new with 422' do
-        post :create, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response).to render_template(:new)
-      end
-    end
-  end
-end
-```
-
-### `spec/system/<namespace>/<feature>_spec.rb` (only if critical flow or JS)
-
-> `js: true` only when Stimulus/Turbo under test. `create` allowed (full integration).
-
-```ruby
-require 'rails_helper'
-
-RSpec.describe '<Namespace>::<Feature>', type: :system do
-  let(:tenant) { create(:tenant) }
-  let(:user)   { create(:user, tenant: tenant) }
-
-  before { sign_in user }
-
-  scenario 'user creates <resource>' do
-    visit <namespace>_<resources>_path
-
-    fill_in 'Title', with: 'Hello'
-    click_button 'Save'
-
-    expect(page).to have_text('Created successfully')
-  end
-
-  scenario 'turbo frame updates inline', js: true do
-    visit <namespace>_<resources>_path
-
-    within 'turbo-frame#<id>' do
-      click_link 'Edit'
-      fill_in 'Title', with: 'Updated'
-      click_button 'Save'
-    end
-
-    expect(page).to have_css('turbo-frame#<id>', text: 'Updated')
-  end
-end
-```
-
-### Factory — `spec/factories/<namespace>/<resources>.rb`
-
-```ruby
-FactoryBot.define do
-  factory :<namespace>_<resource>, class: '<Namespace>::<Resource>' do
-    association :tenant
-    association :<assoc>
-    sequence(:title) { |n| "<Resource> #{n}" }
-
-    trait :<state> do
-      aasm_state { '<state>' }
-    end
-  end
-end
-```
-
----
-
-## Implementation Steps
-
-Ordered. Each step is atomic. Executor runs specs after each step.
-
-### Step 1: Migration (if any)
-**Goal:** <...>
-**Files:** `db/migrate/<timestamp>_<name>.rb`
-**Commands:** `bin/rails db:migrate`, `bin/rails db:test:prepare`, `bin/rails annotaterb:models:update`
-
-### Step 2: Model
-**Goal:** Namespaced model with `acts_as_tenant :tenant` (if tenant-scoped) + AASM (if stateful).
-**Files:** `app/models/<namespace>/<resource>.rb`
-**Spec:** `bin/rspec spec/models/<namespace>/<resource>_spec.rb`
-
-### Step 3: Factory
-**Goal:** Factory with explicit `class: '<Namespace>::<Resource>'`.
-**Files:** `spec/factories/<namespace>/<resources>.rb`
-
-### Step 4: Service (business logic)
-**Goal:** PORO with `#call`, no DB inserts inside. Receives persisted args.
-**Files:** `app/services/<namespace>/<action>_<resource>.rb`
-**Spec:** `bin/rspec spec/services/<namespace>/<action>_<resource>_spec.rb` (instance_double — no `create`)
-
-### Step 5: Routes
-**Goal:** <...>
-**Files:** `config/routes.rb`
-
-### Step 6: Controller
-**Goal:** Thin — delegates to service.
-**Files:** `app/controllers/<namespace>/<resources>_controller.rb`
-**Spec:** `bin/rspec spec/controllers/<namespace>/<resources>_controller_spec.rb` (instance_double — no `create`)
-
-### Step 7: Views + partials
-**Goal:** Hotwire-first. Extract partial when markup repeats ≥3x.
-**Files:** `app/views/<namespace>/<resources>/*.html.erb`
-
-### Step 8: Stimulus controller (if any)
-**Goal:** <...>
-**Files:** `app/javascript/controllers/<name>_controller.js`
-
-### Step 9: RubyLLM (if AI feature)
-**Goal:** Tool / agent / prompt / schema.
-**Files:** `app/tools/<name>_tool.rb`, `app/agents/<name>_agent.rb`, `app/prompts/<name>.txt`, `app/schemas/<name>.json`
-
-### Step 10: Webhook (if external integration)
-**Goal:** Signature verification first; delegate to service.
-**Files:** `app/controllers/webhooks/<provider>_controller.rb`
-
-### Step 11: Mailer / Job (if any)
-**Goal:** Job receives IDs not objects. Mailer uses Resend via ActionMailer.
-**Files:** `app/mailers/...`, `app/jobs/...`
-
-### Step 12: System specs (only if critical flow or JS)
-**Spec:** `bin/rspec spec/system/<namespace>/<feature>_spec.rb`
-
-### Step 13: Full suite + coverage + lint
-```bash
-bin/rspec
-bundle exec undercover --compare origin/main
-bin/rubocop -a
-bin/brakeman --quiet --no-pager
-```
-Or full local CI: `bin/ci`.
-
----
-
-## Checklist
-
-- [ ] Specs written BEFORE implementing (RED before GREEN)
-- [ ] All Business Rules covered by specs with exact values
-- [ ] All Failure Conditions return the exact responses from the table
-- [ ] Side effects tested (`have_enqueued_job`, `have_enqueued_mail`)
-- [ ] Model namespaced + `table_name_prefix` set in `app/models/<namespace>.rb`
-- [ ] Tenant-scoped models call `acts_as_tenant :tenant`; specs use `ActsAsTenant.with_tenant(...)`
-- [ ] AASM used for stateful columns (no raw enums for status)
-- [ ] **Service spec uses `instance_double` / `build_stubbed` — no `create`, no `save!`**
-- [ ] **Controller spec uses `instance_double` for current_user + models — no `create`**
-- [ ] System spec only for critical flow / JS; `js: true` only when JS under test
-- [ ] Reuse markup via partials when repeating ≥3x
-- [ ] Strong params `permit()` correct and minimal
-- [ ] Migration honors `strong_migrations` (`start_after` pinned); reversible; `bin/rails annotaterb:models:update` run + committed
-- [ ] Webhook controller (if any) verifies signature before delegating
-- [ ] RubyLLM artifacts (if any) live under `app/tools/`, `app/agents/`, `app/prompts/`, `app/schemas/`
-- [ ] New credentials added in `development` + `production` via `bin/rails credentials:edit --environment <env>`
-- [ ] New Doppler vars set in correct project/config; `ENV.fetch` (required) or `ENV[]` w/ default (optional)
-- [ ] Master decrypt key propagated to `.kamal/secrets` + GH Actions
-- [ ] `bin/rspec` passes
-- [ ] `bundle exec undercover --compare origin/main` clean
-- [ ] `bin/rubocop` clean
-- [ ] `bin/brakeman --quiet --no-pager` clean
-- [ ] `bin/ci` passes locally
-- [ ] Commit: `[<TYPE>] <short title> (<linear-id>)`
-- [ ] PR against `main` (body must include Linear issue URL)
-
----
-
-## Open Questions
-
-<Real blockers only. Omit if none.>
-
-- <e.g., "Acceptance criterion #2 says 'notify team' — via email or in-app notification? Blocks Side Effects decision.">
 ````
 
 ---
 
-## Step 7 — Post plan digest as Linear comment
+## Step 8 — Post Linear Digest
 
-After writing the plan file, post a comment on the Linear issue:
-
-Use `save_comment(issueId: <id>, body: <markdown>)`:
+After writing the plan, post a short Linear comment if the tool is available. If posting fails, continue; the local plan is authoritative.
 
 ```markdown
-### Plan técnico generado (`/sdd-plan`)
+### Plan generado
 
-**File:** `.Codex/plans/<LINEAR-ID>-<slug>.md` (local — review before implementing)
-**Branch propuesta:** `<prefix>/<slug>-<linear-id-lowercase>`
-**Layers:** <list affected layers>
+**File:** `.claude/plans/<LINEAR-ID>-<slug>.md`
+**Status:** listo para implementar
+**Blockers:** ninguno | <count>
 
-**Top 3 decisiones:**
-1. <decision 1>
-2. <decision 2>
-3. <decision 3>
+**Qué se construirá:**
+- <plain-language result>
 
-**UI impact:** <yes — system specs required | no>
-**Migration:** <yes — summary | no>
-**Service object:** <yes — type | no>
-**New secrets:** <yes — list credential paths | no>
+**Supuestos automáticos:**
+- <top assumption>
 
-**Open Questions (blockers):**
-- <list or "ninguna">
+**Validación manual:**
+- <main validation step>
 ```
 
-If `save_comment` fails, warn and continue — the local plan file is authoritative.
+Do not ask for approval in the comment unless hard blockers exist.
 
 ---
 
-## Step 8 — Confirm and present
+## Step 9 — Final Response
 
-Output locally:
+Return a concise Spanish summary:
 
-```
-### Plan written
+```markdown
+Plan escrito en `.claude/plans/<LINEAR-ID>-<slug>.md`.
 
-File:    .Codex/plans/<LINEAR-ID>-<slug>.md
-Branch:  <git-user>/<linear-id-lowercase>-<slug>
-Issue:   <identifier> (comment posted: yes|no)
-Layers:  <list>
+Blockers: ninguno.
+Siguiente paso: ejecutar el handoff prompt incluido al final del plan.
 
-Top 3 decisions:
-  1. <...>
-  2. <...>
-  3. <...>
-
-Sections needing refinement before implementing:
-  - <open question or "None">
-
-Next step:
-  Review the plan file. When ready, implement following the Spec Skeleton and Implementation Steps.
+Notas: <dirty worktree / Linear comment status / verification limitations>
 ```
 
-**Stop here.** Do not create branch, files, or commits. Wait for the user.
+If blocked:
+
+```markdown
+No escribí el plan porque hay blockers reales:
+
+- <blocker>
+
+Cuando respondas eso, genero el plan sin pedir decisiones técnicas.
+```
 
 ---
 
-## Hard rules
+## Hard Rules
 
-- **Never implement** during planning — only planning. Implementation is done by the developer following the plan.
-- **No code snippets outside Spec Skeleton + Migration.** Plan is spec-driven: specs are the contract, executor derives implementation from `Files to Create` + analogues + specs. No example controllers, models, views, services, or jobs in the plan.
-- **Specs use exact values** (`eq(3)`, real factory traits, real CSS selectors, real HTTP statuses). No `be_present` / `be_truthy` placeholders. Every Business Rule and Failure Condition must map to at least one spec assertion with concrete values.
-- **Service + controller specs NEVER insert to the DB.** `instance_double` / `build_stubbed` only. If you find yourself writing `create(:x)` in either, you've broken the rule — push that to model or system spec.
-- **System specs only for critical user flows + JS/Stimulus/Turbo.** Not for every CRUD path. `js: true` only when JS under test.
-- **Always anchor** each file to a real analogue with `path:line`. If none, propose cross-feature reference.
-- **Always validate** against conventions in `AGENTS.md` + `.Codex/rules/specs/*.md`. Flag conflicts in "Open Questions".
-- **Always read prior comments** on the issue — previous iterations or clarifications may change scope.
-- **Never silently deviate** from Out of scope. Crossing a boundary → flag in "Open Questions".
-- **Codebase exploration is one parallel `Glob` batch + ≤2 `Read` calls.** Do not iterate per layer.
+- Planning only. Never implement application code in this skill.
+- Minimize interaction. Do not turn technical choices into user questions.
+- If no hard blockers exist, write the plan.
+- Keep owner-facing sections plain and actionable.
+- Keep technical sections precise enough for an implementation agent.
+- Do not include generic placeholder code.
+- Do not use `be_present`, `be_truthy`, or vague spec expectations in planned specs.
+- Service and controller specs must not insert DB records.
+- System specs cover critical visible behavior, not every CRUD path.
+- Every file in the plan must be anchored to a real analogue or explicit project rule.
+- Always preserve out-of-scope boundaries.
+- Always read Linear comments; prior clarification can override the issue body.
+- Always document automatic assumptions instead of asking for approval.
