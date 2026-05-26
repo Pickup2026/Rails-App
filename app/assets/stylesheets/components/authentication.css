@@ -49,10 +49,10 @@
 }
 
 /* ──────────────────────────────────────────────────────────
-   Ui::KodimMarkComponent
+   Ui::PickupMarkComponent
    ────────────────────────────────────────────────────────── */
 
-.ui-kodim-mark {
+.ui-pickup-mark {
   width: var(--mark-size);
   height: var(--mark-size);
   border-radius: var(--mark-radius);
