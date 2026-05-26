@@ -43,16 +43,16 @@ RSpec.describe "Admin::Tenant detail", type: :system do
     expect(page).to have_css("turbo-frame#whatsapp_channel_card")
 
     within("[data-testid='tenant-info-section']") do
-      expect(page).to have_text("NOMBRE")
+      expect(page).to have_text("Nombre")
       expect(page).to have_text("Pickup")
-      expect(page).to have_text("SLUG")
+      expect(page).to have_text("Slug")
       expect(page).to have_text("pickup")
-      expect(page).to have_text("OWNER")
+      expect(page).to have_text("Owner")
       expect(page).to have_text("leonardo@pickup.app")
-      expect(page).to have_text("TIMEZONE")
+      expect(page).to have_text("Timezone")
       expect(page).to have_text("America/Guayaquil")
-      expect(page).to have_text("CREADO EL")
-      expect(page).to have_text("PLAN")
+      expect(page).to have_text("Creado el")
+      expect(page).to have_text("Plan")
       expect(page).to have_text("Starter · $25/mes")
     end
 
