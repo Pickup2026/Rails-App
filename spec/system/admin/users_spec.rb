@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Users", type: :system do
-  let!(:admin) { create(:core_user, email: "admin@kodim.tech", password: "password123", scope: :admin) }
+  let!(:admin) { create(:core_user, email: "admin@pickup.app", password: "password123", scope: :admin) }
 
   before do
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
   end
@@ -21,12 +21,12 @@ RSpec.describe "Admin::Users", type: :system do
       expect(page).to have_css(".admin-users__form--modal")
       fill_in "Nombre", with: "Ada"
       fill_in "Apellido", with: "Lovelace"
-      fill_in "Email", with: "ada@kodim.tech"
+      fill_in "Email", with: "ada@pickup.app"
       fill_in "Contraseña", with: "password123"
       click_button "Crear admin"
     end
 
-    expect(page).to have_text("ada@kodim.tech")
+    expect(page).to have_text("ada@pickup.app")
   end
 
   scenario "admin sees validation errors in creation modal", js: true do
@@ -44,11 +44,11 @@ RSpec.describe "Admin::Users", type: :system do
   end
 
   scenario "admin edits an admin user via modal", js: true do
-    create(:core_user, email: "editme@kodim.tech", password: "password123", scope: :admin, first_name: "Edit", last_name: "Me")
+    create(:core_user, email: "editme@pickup.app", password: "password123", scope: :admin, first_name: "Edit", last_name: "Me")
 
     visit admin_users_path
 
-    within("tr", text: "editme@kodim.tech") do
+    within("tr", text: "editme@pickup.app") do
       find("summary.ui-datatable__action-menu-btn").click
       find("a", text: "Editar").trigger("click")
     end
@@ -64,11 +64,11 @@ RSpec.describe "Admin::Users", type: :system do
   end
 
   scenario "admin sees validation errors in edit modal", js: true do
-    create(:core_user, email: "editme@kodim.tech", password: "password123", scope: :admin, first_name: "Edit", last_name: "Me")
+    create(:core_user, email: "editme@pickup.app", password: "password123", scope: :admin, first_name: "Edit", last_name: "Me")
 
     visit admin_users_path
 
-    within("tr", text: "editme@kodim.tech") do
+    within("tr", text: "editme@pickup.app") do
       find("summary.ui-datatable__action-menu-btn").click
       find("a", text: "Editar").trigger("click")
     end
@@ -83,25 +83,25 @@ RSpec.describe "Admin::Users", type: :system do
   end
 
   scenario "admin revokes access from another admin", js: true do
-    create(:core_user, email: "other@kodim.tech", password: "password123", scope: :admin, first_name: "Other", last_name: "Admin")
+    create(:core_user, email: "other@pickup.app", password: "password123", scope: :admin, first_name: "Other", last_name: "Admin")
 
     visit admin_users_path
-    expect(page).to have_text("other@kodim.tech")
+    expect(page).to have_text("other@pickup.app")
 
-    within("tr", text: "other@kodim.tech") do
+    within("tr", text: "other@pickup.app") do
       find("summary.ui-datatable__action-menu-btn").click
       accept_confirm { click_on "Revocar acceso" }
     end
 
     expect(page).to have_current_path(admin_users_path)
-    expect(page).not_to have_text("other@kodim.tech")
-    expect(Core::User.find_by(email: "other@kodim.tech")).to be_customer
+    expect(page).not_to have_text("other@pickup.app")
+    expect(Core::User.find_by(email: "other@pickup.app")).to be_customer
   end
 
   scenario "admin cannot revoke their own access", js: true do
     visit admin_users_path
 
-    within("tr", text: "admin@kodim.tech") do
+    within("tr", text: "admin@pickup.app") do
       find("summary.ui-datatable__action-menu-btn").click
       expect(page).to have_css(".ui-datatable__action-btn--disabled", text: "Revocar acceso")
     end

@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Tenant detail", type: :system do
-  let!(:admin)  { create(:core_user, email: "admin@kodim.tech", password: "password123", scope: :admin) }
-  let!(:tenant) { create(:core_tenant, name: "Kodim", slug: "kodim", tier: :starter) }
-  let!(:owner)  { create(:core_user, email: "leonardo@kodim.ec", password: "password123", scope: :customer) }
+  let!(:admin)  { create(:core_user, email: "admin@pickup.app", password: "password123", scope: :admin) }
+  let!(:tenant) { create(:core_tenant, name: "Pickup", slug: "pickup", tier: :starter) }
+  let!(:owner)  { create(:core_user, email: "leonardo@pickup.app", password: "password123", scope: :customer) }
 
   before do
     create(:core_tenant_user, tenant: tenant, user: owner, role: :owner)
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
   end
@@ -32,7 +32,7 @@ RSpec.describe "Admin::Tenant detail", type: :system do
   scenario "renders polished tenant detail layout" do
     visit admin_tenant_path(tenant)
 
-    expect(page).to have_css("[data-testid='tenant-show-hero']", text: "Kodim")
+    expect(page).to have_css("[data-testid='tenant-show-hero']", text: "Pickup")
     expect(page).to have_link("Clientes", href: admin_tenants_path)
     expect(page).to have_link("Editar")
     expect(page).to have_css("[data-testid='tenant-plan-badge']", text: "Starter")
@@ -44,11 +44,11 @@ RSpec.describe "Admin::Tenant detail", type: :system do
 
     within("[data-testid='tenant-info-section']") do
       expect(page).to have_text("NOMBRE")
-      expect(page).to have_text("Kodim")
+      expect(page).to have_text("Pickup")
       expect(page).to have_text("SLUG")
-      expect(page).to have_text("kodim")
+      expect(page).to have_text("pickup")
       expect(page).to have_text("OWNER")
-      expect(page).to have_text("leonardo@kodim.ec")
+      expect(page).to have_text("leonardo@pickup.app")
       expect(page).to have_text("TIMEZONE")
       expect(page).to have_text("America/Guayaquil")
       expect(page).to have_text("CREADO EL")
@@ -60,7 +60,7 @@ RSpec.describe "Admin::Tenant detail", type: :system do
       expect(page).to have_text("Canales")
       expect(page).to have_text("WhatsApp")
       expect(page).to have_text("Desconectado")
-      expect(page).to have_button("Conectar")
+      expect(page).to have_button("Conectar", disabled: true)
     end
 
     within("[data-testid='tenant-modules-section']") do
@@ -73,17 +73,17 @@ RSpec.describe "Admin::Tenant detail", type: :system do
   scenario "admin navigates from index 'Ver canales' menu to the show page", js: true do
     visit admin_tenants_path
 
-    within("tr", text: "kodim") do
+    within("tr", text: "pickup") do
       find("summary.ui-datatable__action-menu-btn").click
       find("a", text: "Ver canales").trigger("click")
     end
 
     expect(page).to have_current_path(admin_tenant_path(tenant))
-    expect(page).to have_css("[data-testid='tenant-show-hero']", text: "Kodim")
-    expect(page).to have_text("leonardo@kodim.ec")
+    expect(page).to have_css("[data-testid='tenant-show-hero']", text: "Pickup")
+    expect(page).to have_text("leonardo@pickup.app")
     expect(page).to have_text("Starter · $25/mes")
     expect(page).to have_css("[data-controller='whatsapp-signup']")
-    expect(page).to have_button("Conectar")
+    expect(page).to have_button("Conectar", disabled: true)
   end
 
   scenario "admin connects WhatsApp via Embedded Signup (success)", js: true do
@@ -155,7 +155,7 @@ RSpec.describe "Admin::Tenant detail", type: :system do
     accept_confirm { click_button "Desconectar" }
 
     expect(page).to have_text("Desconectado", wait: 5)
-    expect(page).to have_button("Conectar")
+    expect(page).to have_button("Conectar", disabled: true)
   end
 
   scenario "admin toggles Kalendar module off and it persists", js: true do

@@ -104,7 +104,7 @@ app/
 | Namespace | Components |
 |-----------|------------|
 | `Authentication::` | `LoginCardComponent`, `PageFooterComponent` |
-| `Ui::` | `DividerComponent`, `FormFieldComponent`, `KodimMarkComponent`, `ModalComponent`, `PrimaryButtonComponent`, `ToastComponent`, `DatatableComponent` |
+| `Ui::` | `DividerComponent`, `FormFieldComponent`, `PickupMarkComponent`, `ModalComponent`, `PrimaryButtonComponent`, `ToastComponent`, `DatatableComponent` |
 | `Admin::Dashboard::` | `KpiCardComponent`, `RecentSubscriptionsTableComponent`, `RevenueByProductComponent` |
 | `Admin::Layout::` | `HeaderComponent`, `NavComponent`, `ThemeToggleComponent`, `UserMenuComponent` |
 

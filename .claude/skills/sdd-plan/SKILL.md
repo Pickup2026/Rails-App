@@ -186,7 +186,7 @@ bin/rails credentials:edit --environment production
 
 ## Step 6 — Write the plan
 
-Create `.claude/plans/<LINEAR-ID>-<slug>.md` (e.g., `.claude/plans/KODIM-92-cloudflare-r2-active-storage.md`). Linear ID uppercased, slug from issue title (kebab-case).
+Create `.claude/plans/<LINEAR-ID>-<slug>.md` (e.g., `.claude/plans/PICKUP-92-cloudflare-r2-active-storage.md`). Linear ID uppercased, slug from issue title (kebab-case).
 
 > **Quality bar**: plan consumed directly by the developer implementing it. Every section must be precise enough that no implementation decision is left to guessing.
 

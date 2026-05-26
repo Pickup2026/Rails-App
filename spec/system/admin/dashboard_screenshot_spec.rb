@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Dashboard screenshot", type: :system do
-  let!(:admin) { create(:core_user, :with_tenant, email: "admin@kodim.tech", password: "password123") }
+  let!(:admin) { create(:core_user, :with_tenant, email: "admin@pickup.app", password: "password123") }
 
   before { admin.admin! }
 
@@ -11,7 +11,7 @@ RSpec.describe "Admin::Dashboard screenshot", type: :system do
     page.driver.browser.resize(width: 1400, height: 1200)
 
     visit new_authentication_session_path
-    fill_in "Email", with: "admin@kodim.tech"
+    fill_in "Email", with: "admin@pickup.app"
     fill_in "Contraseña", with: "password123"
     click_button "Iniciar sesión"
 

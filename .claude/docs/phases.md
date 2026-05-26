@@ -19,7 +19,7 @@
 
 ### ViewComponents
 - `Authentication::LoginCardComponent`, `PageFooterComponent`
-- `Ui::DividerComponent`, `FormFieldComponent`, `KodimMarkComponent`, `PrimaryButtonComponent`, `ToastComponent`
+- `Ui::DividerComponent`, `FormFieldComponent`, `PickupMarkComponent`, `PrimaryButtonComponent`, `ToastComponent`
 - `Admin::Dashboard::KpiCardComponent`, `RecentSubscriptionsTableComponent`, `RevenueByProductComponent`
 - `Admin::Layout::HeaderComponent`, `NavComponent`, `ThemeToggleComponent`, `UserMenuComponent`
 

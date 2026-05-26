@@ -56,7 +56,7 @@ RSpec.describe Admin::UsersController, type: :controller do
   describe "POST #create" do
     let(:new_user) { instance_double("Core::User", id: 99) }
     let(:service)  { instance_double("Admin::Users::Create") }
-    let(:params)   { { core_user: { first_name: "Ada", last_name: "Lovelace", email: "ada@kodim.tech", password: "password123" } } }
+    let(:params)   { { core_user: { first_name: "Ada", last_name: "Lovelace", email: "ada@pickup.app", password: "password123" } } }
 
     before do
       allow(Core::User).to receive(:new).with(hash_including(:first_name, :last_name, :email, :password)).and_return(new_user)
@@ -116,11 +116,11 @@ RSpec.describe Admin::UsersController, type: :controller do
   describe "PATCH #update" do
     let(:target_user) { instance_double("Core::User", id: 5) }
     let(:service)     { instance_double("Admin::Users::Update") }
-    let(:params)      { { id: "5", core_user: { first_name: "Ada", last_name: "Byron", email: "ada@kodim.tech" } } }
+    let(:params)      { { id: "5", core_user: { first_name: "Ada", last_name: "Byron", email: "ada@pickup.app" } } }
 
     before do
       allow(Core::User).to receive(:find).with("5").and_return(target_user)
-      allow(Admin::Users::Update).to receive(:new).with(target_user, hash_including("first_name" => "Ada", "last_name" => "Byron", "email" => "ada@kodim.tech")).and_return(service)
+      allow(Admin::Users::Update).to receive(:new).with(target_user, hash_including("first_name" => "Ada", "last_name" => "Byron", "email" => "ada@pickup.app")).and_return(service)
     end
 
     context "when service succeeds (HTML)" do
@@ -153,13 +153,13 @@ RSpec.describe Admin::UsersController, type: :controller do
 
     it "does not permit scope param" do
       allow(service).to receive(:call).and_return(true)
-      patch :update, params: { id: "5", core_user: { first_name: "Ada", last_name: "Byron", email: "ada@kodim.tech", scope: "customer" } }
+      patch :update, params: { id: "5", core_user: { first_name: "Ada", last_name: "Byron", email: "ada@pickup.app", scope: "customer" } }
       expect(Admin::Users::Update).to have_received(:new).with(target_user, hash_excluding(:scope, "scope"))
     end
 
     context "when updating with password" do
       let(:service_with_password) { instance_double("Admin::Users::Update") }
-      let(:params_with_password) { { id: "5", core_user: { first_name: "Ada", last_name: "Byron", email: "ada@kodim.tech", password: "newsecret123" } } }
+      let(:params_with_password) { { id: "5", core_user: { first_name: "Ada", last_name: "Byron", email: "ada@pickup.app", password: "newsecret123" } } }
 
       before do
         allow(Admin::Users::Update).to receive(:new).with(target_user, hash_including("password" => "newsecret123")).and_return(service_with_password)

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Ui::KodimMarkComponent, type: :component do
+RSpec.describe Ui::PickupMarkComponent, type: :component do
   it "renders with default size" do
     component = render_inline(described_class.new)
     expect(component.to_html).to be_present

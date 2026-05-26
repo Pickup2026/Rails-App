@@ -17,7 +17,7 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 - **Email**: Resend (`gem 'resend', '1.3.0'`) — ActionMailer delivery method.
 - **State machine**: AASM (`gem 'aasm', '5.5.2'`)
 - **Env vars**: Doppler (secretos sensibles van a Rails credentials)
-- **Deploy**: Kamal 2 en Hetzner (`app.kodim.tech`)
+- **Deploy**: Kamal 2 en Hetzner (`app.pickup.app`)
 
 ## Lo que NO hacer
 
