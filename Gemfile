@@ -76,7 +76,7 @@ end
 
 group :test do
   gem "cuprite", "0.17"
-  gem "shoulda-matchers", "7.0.1"
+  gem "shoulda-matchers", "8.0.1"
   gem "undercover", "0.8.5"
   gem "webmock", "3.25.0"
 end
